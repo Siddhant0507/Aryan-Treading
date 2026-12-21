@@ -87,8 +87,8 @@ export default function TaskBoardPage() {
       <BoardView />
 
       <p className="m-0 text-[13px] text-ink-muted">
-        Drag a card between columns to change its status. Moving to Done sets
-        progress to 100%.
+        Drag a card between columns to change its status (on a phone, press and
+        hold a card and drop it on a tab). Moving to Done sets progress to 100%.
       </p>
     </AdminMain>
   );
