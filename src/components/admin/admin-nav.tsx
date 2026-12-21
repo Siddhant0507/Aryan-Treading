@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { LogoMark } from "@/components/brand/logo-mark";
-import { ComingSoon, useComingSoon } from "@/components/shared/coming-soon";
+import { ComingSoon } from "@/components/shared/coming-soon";
 import {
   BoardIcon,
   DashboardIcon,
@@ -36,28 +36,28 @@ const navItems = [
   {
     href: "/admin/board",
     label: "Task board",
-    ready: false,
+    ready: true,
     short: "Board",
     icon: BoardIcon,
   },
   {
     href: "/admin/projects",
     label: "Projects",
-    ready: false,
+    ready: true,
     short: "Projects",
     icon: ProjectsIcon,
   },
   {
     href: "/admin/employees",
     label: "Employees",
-    ready: false,
+    ready: true,
     short: "Employees",
     icon: EmployeesIcon,
   },
   {
     href: "/admin/work-logs",
     label: "Work logs",
-    ready: false,
+    ready: true,
     short: "Work logs",
     icon: WorkLogsIcon,
   },
@@ -182,7 +182,6 @@ export function AdminBottomNav() {
   const tabs = navItems.slice(0, 3);
   const moreItems = navItems.slice(3);
   const moreActive = moreItems.some((item) => isActive(item.href));
-  const showComingSoon = useComingSoon();
 
   return (
     <nav
@@ -246,14 +245,14 @@ export function AdminBottomNav() {
           <div className="flex flex-col gap-1 px-4">
             {moreItems.map(({ href, label, icon: Icon }) => (
               <SheetClose asChild key={href}>
-                <button
-                  type="button"
-                  onClick={() => showComingSoon(label)}
+                <Link
+                  href={href}
+                  aria-current={isActive(href) ? "page" : undefined}
                   className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-left text-[15px] font-medium text-ink no-underline hover:bg-page hover:text-ink"
                 >
                   <Icon />
                   {label}
-                </button>
+                </Link>
               </SheetClose>
             ))}
             <div className="mt-2 flex items-center gap-3 border-t border-line-soft px-3 pt-4">

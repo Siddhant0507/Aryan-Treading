@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { ComingSoon } from "@/components/shared/coming-soon";
+import { ForgotPasswordDialog } from "@/components/auth/forgot-password-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -130,11 +130,14 @@ export function SignInForm() {
           <Label htmlFor="password" className={labelClass}>
             Password
           </Label>
-          <ComingSoon feature="Password reset">
-            <Link href="/forgot-password" className="text-[13px] font-semibold">
+          <ForgotPasswordDialog email={current.email}>
+            <button
+              type="button"
+              className="text-[13px] font-semibold text-brand-hover hover:text-brand-deep"
+            >
               Forgot password?
-            </Link>
-          </ComingSoon>
+            </button>
+          </ForgotPasswordDialog>
         </div>
         <Input
           id="password"

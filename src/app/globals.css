@@ -54,6 +54,15 @@
   --color-success: #1e6b30;
   --color-success-soft: #e6f4ea;
   --color-peach: #fde7dc;
+  --color-purple: #6b3fa0;
+  --color-purple-soft: #f0e9fa;
+  --color-success-strong: #2b8a3e;
+  --color-info-border: #b9d3ec;
+
+  /* Board */
+  --color-column: #ebeef2;
+  --color-ink-dot: #8a94a3;
+  --color-line-dashed: #aeb6c1;
 
   /* Fonts */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

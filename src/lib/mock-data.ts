@@ -3,7 +3,8 @@
  * by Supabase queries (see PLAN.md, section 6).
  */
 
-export type ProjectStatus = "in_progress" | "on_hold" | "planning" | "completed";
+export type ProjectStatus =
+  "in_progress" | "on_hold" | "planning" | "completed";
 export type TaskStatus = "todo" | "in_progress" | "done";
 
 export const today = {
@@ -14,10 +15,30 @@ export const today = {
 export const adminUser = { name: "Naru", initials: "NA", role: "Admin" };
 
 export const adminStats = [
-  { label: "Active projects", value: "6", note: "2 metro contracts", tone: "default" },
-  { label: "Open tasks", value: "38", note: "11 due this week", tone: "default" },
-  { label: "Overdue tasks", value: "4", note: "Needs attention", tone: "danger" },
-  { label: "Hours logged this week", value: "412", note: "by 14 employees", tone: "default" },
+  {
+    label: "Active projects",
+    value: "6",
+    note: "2 metro contracts",
+    tone: "default",
+  },
+  {
+    label: "Open tasks",
+    value: "38",
+    note: "11 due this week",
+    tone: "default",
+  },
+  {
+    label: "Overdue tasks",
+    value: "4",
+    note: "Needs attention",
+    tone: "danger",
+  },
+  {
+    label: "Hours logged this week",
+    value: "412",
+    note: "by 14 employees",
+    tone: "default",
+  },
 ] as const;
 
 export const projectProgress: {
@@ -127,10 +148,39 @@ export const teamThisWeek: {
   lastLog: string;
   lastLogLate?: boolean;
 }[] = [
-  { name: "Ramesh Patil", role: "Fabrication supervisor", open: 6, done: 14, hours: 46, lastLog: "Today" },
-  { name: "Anita Desai", role: "QC inspector", open: 4, done: 9, hours: 38, lastLog: "2 days ago", lastLogLate: true },
-  { name: "Suresh Yadav", role: "Blasting and painting", open: 3, done: 11, hours: 44, lastLog: "Today" },
-  { name: "Vikram Singh", role: "Site erection lead", open: 5, done: 8, hours: 51, lastLog: "Today" },
+  {
+    name: "Ramesh Patil",
+    role: "Fabrication supervisor",
+    open: 6,
+    done: 14,
+    hours: 46,
+    lastLog: "Today",
+  },
+  {
+    name: "Anita Desai",
+    role: "QC inspector",
+    open: 4,
+    done: 9,
+    hours: 38,
+    lastLog: "2 days ago",
+    lastLogLate: true,
+  },
+  {
+    name: "Suresh Yadav",
+    role: "Blasting and painting",
+    open: 3,
+    done: 11,
+    hours: 44,
+    lastLog: "Today",
+  },
+  {
+    name: "Vikram Singh",
+    role: "Site erection lead",
+    open: 5,
+    done: 8,
+    hours: 51,
+    lastLog: "Today",
+  },
 ];
 
 export const employeeUser = { firstName: "Ramesh", initials: "RP" };

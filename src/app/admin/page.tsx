@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ComingSoon } from "@/components/shared/coming-soon";
+import {
+  AddEmployeeDialog,
+  NewProjectDialog,
+} from "@/components/admin/dialogs";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
@@ -37,19 +40,19 @@ export default function AdminDashboardPage() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-3">
-          <ComingSoon feature="Add employee">
+          <AddEmployeeDialog>
             <Button
               variant="outline"
-              className="h-11 rounded-lg border-line-strong bg-white px-[18px] text-sm font-semibold text-ink hover:bg-page"
+              className="h-11 rounded-lg border-line-strong bg-white px-[18px] text-sm font-semibold text-ink hover:bg-page hover:text-ink"
             >
               Add employee
             </Button>
-          </ComingSoon>
-          <ComingSoon feature="New project">
-            <Button className="h-11 rounded-lg bg-brand px-[18px] text-sm font-semibold text-white hover:bg-brand-hover">
+          </AddEmployeeDialog>
+          <NewProjectDialog>
+            <Button className="h-11 rounded-lg bg-brand px-[18px] text-sm font-semibold text-white hover:bg-brand-hover hover:text-white">
               + New project
             </Button>
-          </ComingSoon>
+          </NewProjectDialog>
         </div>
       </div>
 
@@ -82,35 +85,32 @@ export default function AdminDashboardPage() {
       <section className={cn(card, "p-5 sm:p-6")}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="m-0 text-[22px] font-bold">Project progress</h2>
-          <ComingSoon feature="Projects">
-            <Link href="/admin/projects" className="text-sm font-semibold">
-              View all projects
-            </Link>
-          </ComingSoon>
+          <Link href="/admin/projects" className="text-sm font-semibold">
+            View all projects
+          </Link>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {projectProgress.map((p) => (
-            <ComingSoon key={p.id} feature="Project detail">
-              <Link
-                href={`/admin/projects/${p.id}`}
-                className="block rounded-[10px] border border-line p-[18px] text-ink no-underline transition-colors hover:border-line-strong hover:text-ink"
-              >
-                <div className="flex justify-between gap-2">
-                  <StatusPill status={p.status} />
-                  <span className="text-xs text-ink-muted">{p.due}</span>
-                </div>
-                <div className="mt-3 text-[15px] font-semibold">{p.name}</div>
-                <div className="mt-0.5 text-[13px] text-ink-muted">
-                  {p.customer}
-                </div>
-                <ProgressBar
-                  value={p.progress}
-                  label={`${p.name} progress`}
-                  className="mt-4"
-                />
-                <div className="mt-2 text-xs text-ink-muted">{p.footnote}</div>
-              </Link>
-            </ComingSoon>
+            <Link
+              key={p.id}
+              href={`/admin/projects/${p.id}`}
+              className="block rounded-[10px] border border-line p-[18px] text-ink no-underline transition-colors hover:border-line-strong hover:text-ink"
+            >
+              <div className="flex justify-between gap-2">
+                <StatusPill status={p.status} />
+                <span className="text-xs text-ink-muted">{p.due}</span>
+              </div>
+              <div className="mt-3 text-[15px] font-semibold">{p.name}</div>
+              <div className="mt-0.5 text-[13px] text-ink-muted">
+                {p.customer}
+              </div>
+              <ProgressBar
+                value={p.progress}
+                label={`${p.name} progress`}
+                className="mt-4"
+              />
+              <div className="mt-2 text-xs text-ink-muted">{p.footnote}</div>
+            </Link>
           ))}
         </div>
       </section>
