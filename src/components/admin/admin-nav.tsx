@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { AdminAccountMenu } from "@/components/admin/account-menu";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { ComingSoon } from "@/components/shared/coming-soon";
 import {
@@ -71,14 +72,14 @@ function useIsActive() {
 
 function AdminAvatar({ className }: { className?: string }) {
   return (
-    <div
+    <span
       className={cn(
         "flex size-9 shrink-0 items-center justify-center rounded-full bg-navy-avatar text-[13px] font-semibold text-white",
         className,
       )}
     >
       {adminUser.initials}
-    </div>
+    </span>
   );
 }
 
@@ -137,15 +138,21 @@ export function AdminSidebar() {
         })}
       </div>
 
-      <div className="mt-auto flex items-center gap-3 border-t border-navy-line p-3">
-        <AdminAvatar />
-        <div className="flex flex-col">
-          <span className="text-sm font-semibold text-white">
-            {adminUser.name}
+      <AdminAccountMenu>
+        <button
+          type="button"
+          aria-label="Account menu"
+          className="mt-auto flex items-center gap-3 rounded-lg border-t border-navy-line p-3 text-left hover:bg-navy-raised/60 data-[state=open]:bg-navy-raised"
+        >
+          <AdminAvatar />
+          <span className="flex flex-col">
+            <span className="text-sm font-semibold text-white">
+              {adminUser.name}
+            </span>
+            <span className="text-xs text-navy-muted">{adminUser.role}</span>
           </span>
-          <span className="text-xs text-navy-muted">{adminUser.role}</span>
-        </div>
-      </div>
+        </button>
+      </AdminAccountMenu>
     </nav>
   );
 }
@@ -160,7 +167,7 @@ export function AdminTopBar() {
           ARYAN TREADINGS
         </span>
       </div>
-      <ComingSoon feature="Account menu">
+      <AdminAccountMenu side="bottom" align="end">
         <button
           type="button"
           aria-label="Account menu"
@@ -168,7 +175,7 @@ export function AdminTopBar() {
         >
           {adminUser.initials}
         </button>
-      </ComingSoon>
+      </AdminAccountMenu>
     </header>
   );
 }

@@ -103,3 +103,36 @@ export function ProfileIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function BackIcon(props: IconProps) {
+  return (
+    <Svg size={22} strokeWidth={2.2} {...props}>
+      <path d="M15 5l-7 7 7 7" />
+    </Svg>
+  );
+}
+
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M9 5l7 7-7 7" />
+    </Svg>
+  );
+}
+
+export function FilterIcon(props: IconProps) {
+  return (
+    <Svg size={20} {...props}>
+      <path d="M4 6h16M7 12h10M10 18h4" />
+    </Svg>
+  );
+}
+
+export function FileIcon(props: IconProps) {
+  return (
+    <Svg size={20} {...props}>
+      <path d="M6 2h9l5 5v15H6z" />
+      <path d="M14 2v6h6" />
+    </Svg>
+  );
+}

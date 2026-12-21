@@ -1,12 +1,13 @@
+import Link from "next/link";
+
+import { BoardScreen } from "@/components/admin/board-screen";
 import { DeleteTaskDialog } from "@/components/admin/dialogs";
 import { FormSelect } from "@/components/admin/form-select";
+import { RoutePopup } from "@/components/admin/route-popup";
 import { TaskActivity } from "@/components/admin/task-activity";
 import {
-  AdminMain,
   Avatar,
-  Breadcrumb,
   ProjectTag,
-  card,
   inputClass,
   labelClass,
   outlineButton,
@@ -19,7 +20,6 @@ import { Input } from "@/components/ui/input";
 import {
   getProject,
   people,
-  projects,
   taskDetails,
   workLogs,
   type BoardTask,
@@ -51,10 +51,10 @@ function FileIcon({ kind }: { kind: "pdf" | "sheet" }) {
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="mt-6 mb-2 text-lg font-bold">{children}</h2>;
+  return <h2 className="mt-5 mb-2 text-lg font-bold first:mt-0">{children}</h2>;
 }
 
-/** Task detail: content on the left, editable fields on the right. */
+/** 5.3 Task detail: a popup over the board, content on the left and fields on the right. */
 export function TaskEditor({ task }: { task: BoardTask }) {
   const project = getProject(task.projectId);
   const detail = taskDetails[task.key];
@@ -72,31 +72,59 @@ export function TaskEditor({ task }: { task: BoardTask }) {
   const { status, progress } = task;
 
   return (
-    <AdminMain>
-      <Breadcrumb
-        items={[
-          { label: "Task board", href: "/admin/board" },
-          { label: project?.short ?? "Project" },
-          { label: task.key },
-        ]}
-      />
+    <RoutePopup
+      label={`Task ${task.key}`}
+      closeHref="/admin/board"
+      behind={<BoardScreen />}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line px-5 py-5 sm:px-7">
+        <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+          <div className="flex items-center gap-2">
+            {project && <ProjectTag label={project.short} tone={project.tag} />}
+            <span className="text-[13px] font-semibold text-ink-muted">
+              {task.key}
+            </span>
+          </div>
+          <h1 className="mt-2 mb-0 text-2xl leading-tight font-bold sm:text-[28px]">
+            {task.title}
+          </h1>
+        </div>
+        <div className="order-first ml-auto flex items-center gap-2 sm:order-none">
+          <DeleteTaskDialog task={task} logCount={logs.length}>
+            <Button
+              variant="outline"
+              className={cn(outlineButton, "text-danger hover:text-danger")}
+            >
+              Delete
+            </Button>
+          </DeleteTaskDialog>
+          <ComingSoon feature="Saving tasks">
+            <Button className={primaryButton}>Save</Button>
+          </ComingSoon>
+          <Link
+            href="/admin/board"
+            aria-label="Close"
+            className="flex size-11 items-center justify-center rounded-lg text-ink-body hover:bg-page hover:text-ink"
+          >
+            <svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </Link>
+        </div>
+      </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        {/* Main column */}
-        <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
-          <section className={cn(card, "p-5 sm:p-7")}>
+      <div className="flex flex-wrap">
+        <div className="order-2 flex min-w-0 flex-[999_1_520px] flex-col gap-5 px-5 py-6 sm:px-7 md:order-1">
+          <section>
             <>
-              <div className="flex items-center gap-2">
-                {project && (
-                  <ProjectTag label={project.short} tone={project.tag} />
-                )}
-                <span className="text-[13px] font-semibold text-ink-muted">
-                  {task.key}
-                </span>
-              </div>
-              <h1 className="mt-2.5 mb-0 text-[26px] leading-tight font-bold sm:text-[32px]">
-                {task.title}
-              </h1>
               <SectionTitle>Description</SectionTitle>
               <p className="m-0 text-[15px] leading-relaxed text-ink-body">
                 {detail?.description ?? (
@@ -170,16 +198,11 @@ export function TaskEditor({ task }: { task: BoardTask }) {
             </div>
           </section>
 
-          <TaskActivity activity={detail?.activity ?? []} logs={logs} />
+          <TaskActivity bare activity={detail?.activity ?? []} logs={logs} />
         </div>
 
         {/* Side panel: above the content on phones, beside it on desktop */}
-        <aside
-          className={cn(
-            card,
-            "order-1 flex min-w-0 flex-col gap-[18px] p-5 sm:p-6 lg:order-2",
-          )}
-        >
+        <aside className="order-1 flex min-w-0 flex-[1_1_300px] flex-col gap-4 border-b border-line bg-panel p-5 sm:p-6 md:order-2 md:border-b-0 md:border-l">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="status" className={labelClass}>
               Status
@@ -225,17 +248,6 @@ export function TaskEditor({ task }: { task: BoardTask }) {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="project" className={labelClass}>
-              Project
-            </label>
-            <FormSelect
-              id="project"
-              options={projects.map((p) => p.name)}
-              defaultValue={project?.name}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
             <label htmlFor="priority" className={labelClass}>
               Priority
             </label>
@@ -278,25 +290,11 @@ export function TaskEditor({ task }: { task: BoardTask }) {
             </span>
           </div>
 
-          <div className="border-t border-line-soft pt-3 text-xs text-ink-muted">
+          <div className="text-xs text-ink-muted">
             {detail?.created ?? "Created by Naru"}
-          </div>
-
-          <div className="flex gap-2">
-            <ComingSoon feature="Saving tasks">
-              <Button className={cn(primaryButton, "flex-1")}>Save</Button>
-            </ComingSoon>
-            <DeleteTaskDialog task={task} logCount={logs.length}>
-              <Button
-                variant="outline"
-                className={cn(outlineButton, "text-danger hover:text-danger")}
-              >
-                Delete
-              </Button>
-            </DeleteTaskDialog>
           </div>
         </aside>
       </div>
-    </AdminMain>
+    </RoutePopup>
   );
 }

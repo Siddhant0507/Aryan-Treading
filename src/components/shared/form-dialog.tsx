@@ -24,24 +24,36 @@ export function FormDialog({
   confirmFeature,
   cancelLabel = "Cancel",
   danger = false,
+  open: openProp,
+  onOpenChange,
   children,
 }: {
-  trigger: ReactNode;
+  /** Button that opens the popup. Leave out when `open` is controlled from outside. */
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   description?: string;
-  width?: 460 | 500 | 620 | 660 | 680;
+  width?: 460 | 500 | 620 | 640 | 660 | 680;
   confirmLabel: string;
   confirmFeature: string;
   cancelLabel?: string;
   danger?: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    onOpenChange?.(next);
+  };
   const showComingSoon = useComingSoon();
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-      <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
+      {trigger && (
+        <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
+      )}
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(15,23,32,0.6)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <DialogPrimitive.Content
@@ -63,6 +75,7 @@ export function FormDialog({
               460: "max-w-[460px]",
               500: "max-w-[500px]",
               620: "max-w-[620px]",
+              640: "max-w-[640px]",
               660: "max-w-[660px]",
               680: "max-w-[680px]",
             }[width],

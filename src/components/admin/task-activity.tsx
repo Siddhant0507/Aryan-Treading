@@ -40,9 +40,12 @@ function PhotoSlots({ count }: { count: number }) {
 export function TaskActivity({
   activity,
   logs,
+  bare = false,
 }: {
   activity: ActivityItem[];
   logs: LogItem[];
+  /** Leave out the card frame (inside the task popup). */
+  bare?: boolean;
 }) {
   const [tab, setTab] = useState<"activity" | "logs">("activity");
 
@@ -55,7 +58,12 @@ export function TaskActivity({
     );
 
   return (
-    <section className="flex flex-col gap-[18px] rounded-xl border border-line bg-white p-5 sm:p-7">
+    <section
+      className={cn(
+        "flex flex-col gap-[18px]",
+        !bare && "rounded-xl border border-line bg-white p-5 sm:p-7",
+      )}
+    >
       <div
         role="tablist"
         aria-label="Task history"

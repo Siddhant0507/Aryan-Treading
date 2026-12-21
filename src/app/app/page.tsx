@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { EmployeeHeader } from "@/components/employee/employee-header";
+import { ReportBlockedSheet } from "@/components/employee/employee-sheets";
 import { ComingSoon } from "@/components/shared/coming-soon";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { StatusPill } from "@/components/shared/status-pill";
@@ -54,9 +56,10 @@ export default function EmployeeHomePage() {
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {myTasks.map((task) => (
-              <article
+              <Link
                 key={task.id}
-                className="flex flex-col gap-2.5 rounded-xl border border-line bg-white p-4"
+                href={`/app/tasks/${task.id}`}
+                className="flex flex-col gap-2.5 rounded-xl border border-line bg-white p-4 text-ink no-underline transition-colors hover:border-line-strong hover:text-ink"
               >
                 <div className="flex justify-between gap-2">
                   <StatusPill status={task.status} />
@@ -80,7 +83,7 @@ export default function EmployeeHomePage() {
                     className="gap-2.5"
                   />
                 )}
-              </article>
+              </Link>
             ))}
           </div>
         </section>
@@ -162,7 +165,10 @@ export default function EmployeeHomePage() {
                 Add photo
               </Button>
             </ComingSoon>
-            <ComingSoon feature="Reporting a blocked task">
+            <ReportBlockedSheet
+              taskKey={myTasks[0].id}
+              taskTitle={myTasks[0].title}
+            >
               <Button
                 type="button"
                 variant="outline"
@@ -170,7 +176,7 @@ export default function EmployeeHomePage() {
               >
                 Report blocked
               </Button>
-            </ComingSoon>
+            </ReportBlockedSheet>
           </div>
 
           <ComingSoon feature="Saving work logs">

@@ -19,28 +19,33 @@ export const employeeNavItems = [
     label: "Board",
     feature: "My board",
     icon: BoardIcon,
-    ready: false,
+    ready: true,
   },
   {
     href: "/app/history",
     label: "History",
     feature: "Work history",
     icon: HistoryIcon,
-    ready: false,
+    ready: true,
   },
   {
     href: "/app/profile",
     label: "Profile",
     feature: "Profile",
     icon: ProfileIcon,
-    ready: false,
+    ready: true,
   },
 ] as const;
 
 function useIsActive() {
   const pathname = usePathname();
-  return (href: string) =>
-    href === "/app" ? pathname === href : pathname.startsWith(href);
+  return (href: string) => {
+    if (href === "/app") return pathname === href;
+    // Task detail is reached from My board, so Board stays highlighted there.
+    if (href === "/app/board")
+      return pathname.startsWith(href) || pathname.startsWith("/app/tasks");
+    return pathname.startsWith(href);
+  };
 }
 
 /** A built section is a link; one still in development opens the "in development" popup. */
