@@ -96,7 +96,7 @@ export function AdminSidebar() {
         <LogoMark className="size-10 rounded-lg text-xl" />
         <div className="flex flex-col">
           <span className="font-heading text-[19px] font-bold tracking-[0.3px] whitespace-nowrap text-white">
-            ARYAN TREADINGS
+            LAXMI ASSOCIATES
           </span>
           <span className="text-xs text-navy-muted">
             Steel works · Progress
@@ -164,7 +164,7 @@ export function AdminTopBar() {
       <div className="flex items-center gap-2.5">
         <LogoMark className="size-8 rounded-md text-base" />
         <span className="font-heading text-[17px] font-bold tracking-[0.3px]">
-          ARYAN TREADINGS
+          LAXMI ASSOCIATES
         </span>
       </div>
       <AdminAccountMenu side="bottom" align="end">

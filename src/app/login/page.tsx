@@ -31,7 +31,7 @@ export default function LoginPage() {
           <LogoMark className="size-11 rounded-[10px] text-[22px] sm:size-[52px] sm:text-[26px]" />
           <div>
             <div className="font-heading text-[22px] font-bold tracking-[0.5px] sm:text-[26px]">
-              ARYAN TREADINGS
+              LAXMI ASSOCIATES
             </div>
             <div className="text-sm text-navy-sub">
               Steel fabrication · Structures · Metro works

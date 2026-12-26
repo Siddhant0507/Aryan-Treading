@@ -15,7 +15,7 @@ export function EmployeeHeader({ children }: { children?: ReactNode }) {
           <div className="flex items-center gap-2.5">
             <LogoMark className="size-8 rounded-md text-base" />
             <span className="font-heading text-[17px] font-bold tracking-[0.3px]">
-              ARYAN TREADINGS
+              LAXMI ASSOCIATES
             </span>
           </div>
           <EmployeeTopLinks />

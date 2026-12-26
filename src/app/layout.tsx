@@ -17,8 +17,8 @@ const barlow = Barlow_Semi_Condensed({
 
 export const metadata: Metadata = {
   title: {
-    default: "Aryan Treadings · Progress tracker",
-    template: "%s · Aryan Treadings",
+    default: "Laxmi Associates · Progress tracker",
+    template: "%s · Laxmi Associates",
   },
   description: "Plan projects and follow work on the shop floor and on site.",
 };

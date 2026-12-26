@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Aryan Treadings design tokens (from the design canvas).
+ * Laxmi Associates design tokens (from the design canvas).
  * Brand colours are exposed as Tailwind utilities, e.g. bg-brand, text-ink-muted, border-line.
  * shadcn/ui variables below are mapped onto the same tokens so its components match the design.
  */

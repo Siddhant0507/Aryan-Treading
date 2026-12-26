@@ -79,7 +79,7 @@ export function SignInForm() {
       <div>
         <h2 className="m-0 text-[34px] font-bold">Sign in</h2>
         <p className="mt-1.5 text-[15px] text-ink-muted">
-          For Aryan Treadings staff. Choose how you want to sign in.
+          For Laxmi Associates staff. Choose how you want to sign in.
         </p>
       </div>
 

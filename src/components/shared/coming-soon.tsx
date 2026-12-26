@@ -69,7 +69,7 @@ export function ComingSoonProvider({ children }: { children: ReactNode }) {
                 {feature ?? "This feature"} is in development
               </DialogTitle>
               <DialogDescription className="text-[15px] leading-relaxed text-ink-muted">
-                We&apos;re still building this part of the Aryan Treadings
+                We&apos;re still building this part of the Laxmi Associates
                 tracker. It will be available in an upcoming update.
               </DialogDescription>
             </DialogHeader>

@@ -1,0 +1,64 @@
+Yes, this can be done cleanly with Supabase, which is already in your plan. The idea is that nobody can sign up on their own. Every account is created on the server, and only the admin can trigger that. I haven't changed anything.
+
+1. Turn off self sign-up
+
+In Supabase, go to Authentication → Sign In / Providers and turn off "Allow new users to sign up".
+
+After that, signUp() from the browser fails for everyone. Accounts can only be created with the service-role key, which lives only on your server. That one setting covers both of your rules: no employee can register themselves, and nobody can create an admin account.
+
+2. Create the one admin by hand, once
+
+- Create the admin in the Supabase dashboard (Authentication → Users → Add user), or with a one-time script you run locally.
+- Mark them as admin in app_metadata, for example { "role": "admin" }. Users cannot edit app_metadata themselves, unlike user_metadata.
+- No page in the app ever creates an admin, so there's nothing to exploit.
+- To make it impossible at the database level too, keep a profiles table with a role column and add:
+create unique index only_one_admin on profiles ((true)) where role = 'admin';
+  Any attempt to insert a second admin is then rejected.
+
+3. The admin creates employees from their portal
+
+The existing "Add employee" popup would call a server action (or route handler) that does this:
+
+1. Read the caller's session on the server and check that their role is admin. Otherwise reject.
+2. Use a Supabase client built with SUPABASE_SERVICE_ROLE_KEY. Keep it server-only and never give it a NEXT_PUBLIC_ name.
+3. Create the user:
+await admin.auth.admin.createUser({
+  email,                    // or phone
+  password: tempPassword,   // the admin sets it, or it's generated
+  email_confirm: true,
+  app_metadata: { role: "employee", must_change_password: true },
+});
+4. Insert the matching profiles row: name, employee ID, designation, phone, active.
+
+The admin then gives the employee their login details. Sending them on WhatsApp is on your deferred list, so for now the admin can hand them over directly.
+
+4. Login
+
+- Both roles use the same signInWithPassword call. The Admin/Employee switch on the login page is only visual.
+- After login, read the role and redirect: admin goes to /admin, employee to /app. If someone picks the wrong tab, show "This account isn't an admin account" and sign them out.
+- If must_change_password is set, send the employee to the Change password screen first, then clear the flag.
+- If employees should log in with their employee ID instead of an email: Supabase needs an email or a phone number. Either use phone numbers, or map the ID to an internal address such as at-0142@staff.aryantreadings.in and convert it before calling sign-in.
+
+5. Protect everything, not just the pages
+
+- Route guard: in Next.js 16 this file is called proxy.ts; it used to be middleware.ts. It refreshes the Supabase session and blocks /admin/* for anyone who isn't an admin and /app/* for anyone who isn't logged in.
+- Server actions: re-check the role inside every one of them. A route guard alone isn't security.
+- Row Level Security on every table:
+  - The admin can read and write everything.
+  - An employee can read only their own tasks, insert only their own work logs, and update only the status and progress of their own tasks.
+
+6. Deactivate and reset
+
+- Deactivate (already in the Edit employee popup): set profiles.active = false and ban the user with auth.admin.updateUserById(id, { ban_duration: "876000h" }). Banned users can't log in and their current sessions stop working.
+- Reset password: the admin sets a new temporary password with auth.admin.updateUserById(id, { password }) and turns must_change_password back on. A self-service "Forgot password" by WhatsApp code needs a WhatsApp provider, so it can wait.
+
+Order to build it in
+
+1. Create the Supabase project, the profiles table, the one-admin index and the RLS policies.
+2. Turn off sign-ups and create the admin by hand.
+3. Add the Supabase clients (browser, server, and a server-only admin client), real login, and proxy.ts.
+4. Build the "Add employee" server action, then deactivate and reset password.
+5. First-login password change.
+6. Replace the sample data with database queries, page by page.
+
+When you want me to start, I'd begin with steps 1–3. You'll need a Supabase project and its keys for that.
