@@ -4,72 +4,30 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { ForgotPasswordDialog } from "@/components/auth/forgot-password-dialog";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ShieldIcon, UserIcon } from "@/components/icons";
+import { buttonClass } from "@/components/kit/buttons";
+import { CheckRow, Field, Input, Select } from "@/components/kit/form";
+import { admin, staff } from "@/lib/data/staff";
 import { cn } from "@/lib/utils";
 
-type Role = "admin" | "employee";
+type Role = "admin" | "staff";
 
-const roles: Record<
-  Role,
-  { label: string; hint: string; email: string; href: string; cta: string }
-> = {
+const roles: Record<Role, { label: string; hint: string; href: string; cta: string }> = {
   admin: {
     label: "Admin",
-    hint: "Manage projects, tasks, employees and work logs.",
-    email: "naru@aryantreadings.in",
+    hint: "Full access: approvals, clients, fees, staff, feasibility and access control.",
     href: "/admin",
     cta: "Sign in as admin",
   },
-  employee: {
-    label: "Employee",
-    hint: "See your tasks, update progress and log daily work.",
-    email: "ramesh.patil@aryantreadings.in",
+  staff: {
+    label: "Staff",
+    hint: "Pick your name. You see only the screens the admin has given you.",
     href: "/app",
-    cta: "Sign in as employee",
+    cta: "Sign in as staff",
   },
 };
 
-const fieldClass =
-  "mt-1.5 h-11 rounded-lg border-line-strong bg-white px-3 text-sm text-ink md:text-sm placeholder:text-ink-muted/70";
-const labelClass = "text-[13px] font-semibold text-ink-body";
-
-function ShieldIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-    >
-      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
-    </svg>
-  );
-}
-
-function PersonIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-    >
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
-    </svg>
-  );
-}
-
-/** Design only: the role switch changes the hint, placeholder and button; no real sign-in yet. */
+/** Design only: the Admin / Staff switch changes the fields and button; no real sign-in yet. */
 export function SignInForm() {
   const [role, setRole] = useState<Role>("admin");
   const current = roles[role];
@@ -77,19 +35,20 @@ export function SignInForm() {
   return (
     <form className="flex w-full max-w-[400px] flex-col gap-5">
       <div>
-        <h2 className="m-0 text-[34px] font-bold">Sign in</h2>
-        <p className="mt-1.5 text-[15px] text-ink-muted">
-          For Laxmi Associates staff. Choose how you want to sign in.
+        <h2 className="m-0 text-[34px]">Sign in</h2>
+        <p className="mt-1.5 mb-0 text-[15px] text-ink-muted">
+          For the Laxmi Associates team. Choose how you sign in.
         </p>
       </div>
 
       <div
         role="tablist"
         aria-label="Sign in as"
-        className="grid grid-cols-2 gap-1 rounded-[10px] bg-[#F1F3F5] p-1"
+        className="grid grid-cols-2 gap-1 rounded-[10px] bg-segment p-1"
       >
         {(Object.keys(roles) as Role[]).map((r) => {
           const selected = r === role;
+          const Icon = r === "admin" ? ShieldIcon : UserIcon;
           return (
             <button
               key={r}
@@ -98,71 +57,55 @@ export function SignInForm() {
               aria-selected={selected}
               onClick={() => setRole(r)}
               className={cn(
-                "flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[7px] text-sm transition-colors",
+                "flex h-10 items-center justify-center gap-2 rounded-[7px] text-sm",
                 selected
-                  ? "bg-white font-semibold text-ink shadow-[0_1px_3px_rgba(17,24,39,0.12),0_0_0_1px_rgba(17,24,39,0.04)]"
-                  : "bg-transparent font-medium text-ink-muted hover:text-ink",
+                  ? "bg-white font-semibold text-ink shadow-[0_1px_3px_rgba(20,26,34,0.14),0_0_0_1px_rgba(20,26,34,0.04)]"
+                  : "font-medium text-ink-muted hover:text-ink",
               )}
             >
-              {r === "admin" ? <ShieldIcon /> : <PersonIcon />}
+              <Icon size={16} />
               {roles[r].label}
             </button>
           );
         })}
       </div>
-      <p className="-mt-2 text-[13px] text-ink-muted">{current.hint}</p>
+      <p className="-mt-2 mb-0 text-[13px] text-ink-muted">{current.hint}</p>
 
-      <div>
-        <Label htmlFor="email" className={labelClass}>
-          Email or phone
-        </Label>
-        <Input
-          id="email"
-          name="email"
-          autoComplete="username"
-          placeholder={current.email}
-          className={fieldClass}
-        />
-      </div>
+      {role === "admin" ? (
+        <Field id="ad_email" label="Admin email">
+          <Input id="ad_email" type="email" autoComplete="username" defaultValue={admin.email} />
+        </Field>
+      ) : (
+        <Field id="st_name" label="Your name">
+          <Select id="st_name" options={staff.map((s) => `${s.name} · ${s.role}`)} />
+        </Field>
+      )}
 
-      <div>
-        <div className="flex items-center justify-between">
-          <Label htmlFor="password" className={labelClass}>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex justify-between">
+          <label htmlFor="pw" className="text-[13px] font-semibold text-ink-body">
             Password
-          </Label>
-          <ForgotPasswordDialog email={current.email}>
-            <button
-              type="button"
-              className="text-[13px] font-semibold text-brand-hover hover:text-brand-deep"
-            >
+          </label>
+          <ForgotPasswordDialog>
+            <button type="button" className="text-[13px] font-semibold text-brand-hover hover:underline">
               Forgot password?
             </button>
           </ForgotPasswordDialog>
         </div>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          placeholder="••••••••"
-          className={fieldClass}
-        />
+        <Input id="pw" type="password" autoComplete="current-password" defaultValue="password123" />
       </div>
 
-      <Label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-normal text-ink-body">
-        <Checkbox
-          defaultChecked
-          className="size-[18px] rounded-[4px] border-line-strong"
-        />
-        Keep me signed in on this device
-      </Label>
+      <CheckRow label="Keep me signed in on this device" className="text-ink-body" />
 
-      <Button
-        asChild
-        className="h-12 rounded-lg bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover"
-      >
-        <Link href={current.href}>{current.cta}</Link>
-      </Button>
+      <Link href={current.href} className={buttonClass("primary", "lg", "w-full")}>
+        {current.cta}
+      </Link>
+
+      <div className="rounded-[10px] border border-line bg-panel px-4 py-3.5 text-[13px] leading-normal text-ink-body">
+        Staff passwords and screen access are set by the admin in Access
+        control. Clients don&apos;t need an account. They get updates on
+        WhatsApp, email or a PDF report.
+      </div>
     </form>
   );
 }

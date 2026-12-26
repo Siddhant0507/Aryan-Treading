@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Semi_Condensed, Inter } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import { ComingSoonProvider } from "@/components/shared/coming-soon";
 import "./globals.css";
 
@@ -9,27 +9,27 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
-const barlow = Barlow_Semi_Condensed({
-  variable: "--font-barlow",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
   weight: ["600", "700"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Laxmi Associates · Progress tracker",
+    default: "Laxmi Associates · Approvals tracker",
     template: "%s · Laxmi Associates",
   },
-  description: "Plan projects and follow work on the shop floor and on site.",
+  description: "Track municipal approvals, documents, fees, site visits and staff work.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#17202B",
+  themeColor: "#1C2A3A",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${barlow.variable} h-full`}>
+    <html lang="en" className={`${inter.variable} ${fraunces.variable} h-full`}>
       <body className="min-h-full">
         <ComingSoonProvider>{children}</ComingSoonProvider>
       </body>

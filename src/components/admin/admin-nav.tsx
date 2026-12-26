@@ -4,16 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { AdminAccountMenu } from "@/components/admin/account-menu";
-import { LogoMark } from "@/components/brand/logo-mark";
-import { ComingSoon } from "@/components/shared/coming-soon";
 import {
-  BoardIcon,
-  DashboardIcon,
-  EmployeesIcon,
-  MoreIcon,
-  ProjectsIcon,
-  WorkLogsIcon,
-} from "@/components/icons";
+  adminNav,
+  adminTabHrefs,
+  isNavActive,
+  type NavItem,
+} from "@/components/admin/nav-items";
+import { BrandBlock } from "@/components/brand/brand-block";
+import { MoreIcon, UpDownIcon } from "@/components/icons";
+import { Avatar } from "@/components/kit/badges";
 import {
   Sheet,
   SheetClose,
@@ -23,157 +22,83 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { adminUser } from "@/lib/mock-data";
+import { admin } from "@/lib/data/staff";
 import { cn } from "@/lib/utils";
 
-const navItems = [
-  {
-    href: "/admin",
-    label: "Dashboard",
-    short: "Dashboard",
-    icon: DashboardIcon,
-    ready: true,
-  },
-  {
-    href: "/admin/board",
-    label: "Task board",
-    ready: true,
-    short: "Board",
-    icon: BoardIcon,
-  },
-  {
-    href: "/admin/projects",
-    label: "Projects",
-    ready: true,
-    short: "Projects",
-    icon: ProjectsIcon,
-  },
-  {
-    href: "/admin/employees",
-    label: "Employees",
-    ready: true,
-    short: "Employees",
-    icon: EmployeesIcon,
-  },
-  {
-    href: "/admin/work-logs",
-    label: "Work logs",
-    ready: true,
-    short: "Work logs",
-    icon: WorkLogsIcon,
-  },
-] as const;
-
-function useIsActive() {
-  const pathname = usePathname();
-  return (href: string) =>
-    href === "/admin" ? pathname === href : pathname.startsWith(href);
-}
-
-function AdminAvatar({ className }: { className?: string }) {
+export function NavBadge({ count }: { count: number }) {
   return (
-    <span
-      className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-full bg-navy-avatar text-[13px] font-semibold text-white",
-        className,
-      )}
-    >
-      {adminUser.initials}
+    <span className="ml-auto rounded-full bg-danger px-[7px] py-px text-[11.5px] font-bold text-white">
+      {count}
+      <span className="sr-only"> need attention</span>
     </span>
   );
 }
 
-/** Desktop (≥1024px): dark sidebar, as drawn in the design. */
+export function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm no-underline",
+        active
+          ? "bg-navy-raised font-semibold text-white hover:text-white"
+          : "text-navy-text hover:bg-navy-raised/60 hover:text-white",
+      )}
+    >
+      <Icon className={active ? "text-brand-light" : undefined} />
+      {item.label}
+      {item.badge ? <NavBadge count={item.badge} /> : null}
+    </Link>
+  );
+}
+
+/** Desktop (≥1024px): dark sidebar with every section. */
 export function AdminSidebar() {
-  const isActive = useIsActive();
+  const pathname = usePathname();
 
   return (
     <nav
       aria-label="Main"
-      className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col gap-7 bg-navy px-4 py-6 text-[#E5E7EB] lg:flex"
+      className="sticky top-0 hidden h-svh w-62 shrink-0 flex-col gap-6 overflow-y-auto bg-navy px-3.5 py-6 text-[#E5E7EB] lg:flex"
     >
-      <div className="flex items-center gap-3 px-2">
-        <LogoMark className="size-10 rounded-lg text-xl" />
-        <div className="flex flex-col">
-          <span className="font-heading text-[19px] font-bold tracking-[0.3px] whitespace-nowrap text-white">
-            LAXMI ASSOCIATES
-          </span>
-          <span className="text-xs text-navy-muted">
-            Steel works · Progress
-          </span>
-        </div>
+      <BrandBlock className="px-2" />
+      <div className="flex flex-col gap-0.5">
+        {adminNav.map((item) => (
+          <SidebarLink key={item.href} item={item} active={isNavActive(item, pathname)} />
+        ))}
       </div>
-
-      <div className="flex flex-col gap-1">
-        {navItems.map(({ href, label, icon: Icon, ready }) => {
-          const active = isActive(href);
-          const className = cn(
-            "flex items-center gap-3 rounded-lg p-3 text-left text-sm no-underline",
-            active
-              ? "bg-navy-raised font-semibold text-white hover:text-white"
-              : "text-navy-text hover:bg-navy-raised/60 hover:text-white",
-          );
-          const content = (
-            <>
-              <Icon className={active ? "text-brand-icon" : undefined} />
-              {label}
-            </>
-          );
-          return ready ? (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={className}
-            >
-              {content}
-            </Link>
-          ) : (
-            <ComingSoon key={href} feature={label}>
-              <button type="button" className={className}>
-                {content}
-              </button>
-            </ComingSoon>
-          );
-        })}
-      </div>
-
       <AdminAccountMenu>
         <button
           type="button"
           aria-label="Account menu"
-          className="mt-auto flex items-center gap-3 rounded-lg border-t border-navy-line p-3 text-left hover:bg-navy-raised/60 data-[state=open]:bg-navy-raised"
+          className="mt-auto flex items-center gap-3 border-t border-navy-line p-3 text-left hover:bg-navy-raised/60 data-[state=open]:bg-navy-raised"
         >
-          <AdminAvatar />
+          <Avatar initials={admin.initials} tone="navy" size={36} className="bg-navy-avatar" />
           <span className="flex flex-col">
-            <span className="text-sm font-semibold text-white">
-              {adminUser.name}
-            </span>
-            <span className="text-xs text-navy-muted">{adminUser.role}</span>
+            <span className="text-sm font-semibold text-white">{admin.name}</span>
+            <span className="text-xs text-navy-muted">{admin.role}</span>
           </span>
+          <UpDownIcon size={16} className="ml-auto text-navy-muted" />
         </button>
       </AdminAccountMenu>
     </nav>
   );
 }
 
-/** Mobile and tablet (<1024px): dark top bar. */
+/** Phones and tablets (<1024px): dark top bar with the brand and account menu. */
 export function AdminTopBar() {
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between bg-navy px-4 py-3 text-white lg:hidden">
-      <div className="flex items-center gap-2.5">
-        <LogoMark className="size-8 rounded-md text-base" />
-        <span className="font-heading text-[17px] font-bold tracking-[0.3px]">
-          LAXMI ASSOCIATES
-        </span>
-      </div>
+    <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-navy px-4 py-3 text-white lg:hidden">
+      <BrandBlock compact />
       <AdminAccountMenu side="bottom" align="end">
         <button
           type="button"
           aria-label="Account menu"
-          className="flex size-11 items-center justify-center rounded-full bg-navy-avatar text-[13px] font-semibold text-white"
+          className="flex size-11 flex-none items-center justify-center rounded-full bg-navy-avatar text-[13px] font-semibold text-white"
         >
-          {adminUser.initials}
+          {admin.initials}
         </button>
       </AdminAccountMenu>
     </header>
@@ -181,49 +106,39 @@ export function AdminTopBar() {
 }
 
 const tabClass =
-  "flex h-16 flex-col items-center justify-center gap-1 text-xs no-underline";
+  "relative flex h-16 flex-col items-center justify-center gap-1 text-xs no-underline";
 
-/** Mobile and tablet (<1024px): bottom tab bar with Dashboard, Board, Projects and More. */
+/** Phones and tablets (<1024px): bottom tabs for the main sections, the rest under More. */
 export function AdminBottomNav() {
-  const isActive = useIsActive();
-  const tabs = navItems.slice(0, 3);
-  const moreItems = navItems.slice(3);
-  const moreActive = moreItems.some((item) => isActive(item.href));
+  const pathname = usePathname();
+  const tabs = adminNav.filter((i) => adminTabHrefs.includes(i.href));
+  const moreItems = adminNav.filter((i) => !adminTabHrefs.includes(i.href));
+  const moreActive = moreItems.some((i) => isNavActive(i, pathname));
+  const moreBadge = moreItems.reduce((n, i) => n + (i.badge ?? 0), 0);
 
   return (
     <nav
-      aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      aria-label="Sections"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      {tabs.map(({ href, label, short, icon: Icon, ready }) => {
-        const active = isActive(href);
-        const className = cn(
-          tabClass,
-          active
-            ? "font-semibold text-brand-hover hover:text-brand-hover"
-            : "font-medium text-ink-muted hover:text-ink",
-        );
-        const content = (
-          <>
-            <Icon size={22} />
-            {short}
-          </>
-        );
-        return ready ? (
+      {tabs.map((item) => {
+        const active = isNavActive(item, pathname);
+        const Icon = item.icon;
+        return (
           <Link
-            key={href}
-            href={href}
+            key={item.href}
+            href={item.href}
             aria-current={active ? "page" : undefined}
-            className={className}
+            className={cn(
+              tabClass,
+              active
+                ? "font-semibold text-brand-hover hover:text-brand-hover"
+                : "font-medium text-ink-muted hover:text-ink",
+            )}
           >
-            {content}
+            <Icon size={22} />
+            {item.short}
           </Link>
-        ) : (
-          <ComingSoon key={href} feature={label}>
-            <button type="button" className={className}>
-              {content}
-            </button>
-          </ComingSoon>
         );
       })}
 
@@ -231,44 +146,42 @@ export function AdminBottomNav() {
         <SheetTrigger
           className={cn(
             tabClass,
-            moreActive
-              ? "font-semibold text-brand-hover"
-              : "font-medium text-ink-muted",
+            moreActive ? "font-semibold text-brand-hover" : "font-medium text-ink-muted",
           )}
         >
           <MoreIcon size={22} />
           More
+          {moreBadge > 0 && (
+            <span className="absolute top-2 left-[calc(50%+6px)] rounded-full bg-danger px-1.5 text-[10.5px] font-bold text-white">
+              {moreBadge}
+            </span>
+          )}
         </SheetTrigger>
         <SheetContent
           side="bottom"
-          className="rounded-t-2xl pb-[calc(16px+env(safe-area-inset-bottom))]"
+          className="max-h-[85dvh] overflow-y-auto rounded-t-2xl pb-[calc(16px+env(safe-area-inset-bottom))]"
         >
           <SheetHeader>
             <SheetTitle className="font-heading text-xl">More</SheetTitle>
-            <SheetDescription className="sr-only">
-              Other admin sections
-            </SheetDescription>
+            <SheetDescription className="sr-only">Other admin sections</SheetDescription>
           </SheetHeader>
           <div className="flex flex-col gap-1 px-4">
-            {moreItems.map(({ href, label, icon: Icon }) => (
-              <SheetClose asChild key={href}>
-                <Link
-                  href={href}
-                  aria-current={isActive(href) ? "page" : undefined}
-                  className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-left text-[15px] font-medium text-ink no-underline hover:bg-page hover:text-ink"
-                >
-                  <Icon />
-                  {label}
-                </Link>
-              </SheetClose>
-            ))}
-            <div className="mt-2 flex items-center gap-3 border-t border-line-soft px-3 pt-4">
-              <AdminAvatar />
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold">{adminUser.name}</span>
-                <span className="text-xs text-ink-muted">{adminUser.role}</span>
-              </div>
-            </div>
+            {moreItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <SheetClose asChild key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isNavActive(item, pathname) ? "page" : undefined}
+                    className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-[15px] font-medium text-ink no-underline hover:bg-page hover:text-ink aria-[current=page]:bg-page aria-[current=page]:font-semibold"
+                  >
+                    <Icon />
+                    {item.label}
+                    {item.badge ? <NavBadge count={item.badge} /> : null}
+                  </Link>
+                </SheetClose>
+              );
+            })}
           </div>
         </SheetContent>
       </Sheet>

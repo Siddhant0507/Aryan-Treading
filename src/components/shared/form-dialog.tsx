@@ -3,27 +3,44 @@
 import { useState, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
+import { buttonClass, type ButtonVariant } from "@/components/kit/buttons";
+import { CloseIcon } from "@/components/icons";
 import { useComingSoon } from "@/components/shared/coming-soon";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const footerButton = "h-11 rounded-lg px-[18px] text-sm font-semibold";
+const widths = {
+  460: "max-w-[460px]",
+  480: "max-w-[480px]",
+  520: "max-w-[520px]",
+  560: "max-w-[560px]",
+  600: "max-w-[600px]",
+  640: "max-w-[640px]",
+  680: "max-w-[680px]",
+  720: "max-w-[720px]",
+  760: "max-w-[760px]",
+  860: "max-w-[860px]",
+  920: "max-w-[920px]",
+};
+
+export type DialogWidth = keyof typeof widths;
 
 /**
- * Popup with the design's layout: title (and optional line under it) with a close
- * button, a body, and a footer with Cancel and one main action.
- * The main action is not wired up yet: it closes this popup and shows the
- * "in development" popup for `feature`.
+ * Popup with the design's layout: serif title (and a line under it) with a
+ * close button, a body, and a footer with Cancel and one main action.
+ * The main action isn't wired up yet: it closes this popup and shows the
+ * "in development" popup for `confirmFeature`. Pass `footer` to draw your own.
  */
 export function FormDialog({
   trigger,
   title,
   description,
-  width = 620,
+  width = 600,
   confirmLabel,
   confirmFeature,
+  confirmVariant = "primary",
+  confirmIcon,
   cancelLabel = "Cancel",
-  danger = false,
+  footer,
   open: openProp,
   onOpenChange,
   children,
@@ -34,11 +51,14 @@ export function FormDialog({
   onOpenChange?: (open: boolean) => void;
   title: string;
   description?: string;
-  width?: 460 | 500 | 620 | 640 | 660 | 680;
-  confirmLabel: string;
-  confirmFeature: string;
+  width?: DialogWidth;
+  confirmLabel?: string;
+  confirmFeature?: string;
+  confirmVariant?: ButtonVariant;
+  confirmIcon?: ReactNode;
   cancelLabel?: string;
-  danger?: boolean;
+  /** Replaces the default Cancel + confirm buttons. */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const [openState, setOpenState] = useState(false);
@@ -55,14 +75,14 @@ export function FormDialog({
         <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
       )}
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(15,23,32,0.6)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(20,26,34,0.58)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <DialogPrimitive.Content
           onOpenAutoFocus={(e) => {
             // Start in the first field rather than on the close button.
             const first = (
               e.currentTarget as HTMLElement
             ).querySelector<HTMLElement>(
-              "[data-dialog-body] input:not([type=hidden]), [data-dialog-body] textarea",
+              "[data-dialog-body] input:not([type=hidden]):not([type=radio]):not([type=checkbox]), [data-dialog-body] textarea",
             );
             if (first) {
               e.preventDefault();
@@ -70,20 +90,13 @@ export function FormDialog({
             }
           }}
           className={cn(
-            "fixed top-4 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 flex-col rounded-[14px] bg-white text-ink shadow-[0_24px_48px_rgba(15,23,32,0.3)] outline-none sm:top-10 sm:max-h-[calc(100dvh-5rem)]",
-            {
-              460: "max-w-[460px]",
-              500: "max-w-[500px]",
-              620: "max-w-[620px]",
-              640: "max-w-[640px]",
-              660: "max-w-[660px]",
-              680: "max-w-[680px]",
-            }[width],
+            "fixed top-4 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 flex-col rounded-[14px] bg-white text-ink shadow-[0_24px_48px_rgba(20,26,34,0.3)] outline-none sm:top-8 sm:max-h-[calc(100dvh-4rem)]",
+            widths[width],
           )}
         >
           <div className="flex items-start justify-between gap-4 px-5 pt-6 sm:px-6">
-            <div>
-              <DialogPrimitive.Title className="m-0 font-heading text-[26px] leading-tight font-bold">
+            <div className="min-w-0">
+              <DialogPrimitive.Title className="m-0 text-2xl leading-tight">
                 {title}
               </DialogPrimitive.Title>
               {description ? (
@@ -100,17 +113,7 @@ export function FormDialog({
               aria-label="Close"
               className="-mt-1 flex size-10 flex-none items-center justify-center rounded-lg text-ink-body outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-brand/50"
             >
-              <svg
-                aria-hidden="true"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
+              <CloseIcon size={20} />
             </DialogPrimitive.Close>
           </div>
 
@@ -122,31 +125,26 @@ export function FormDialog({
           </div>
 
           <div className="flex flex-wrap justify-end gap-3 border-t border-line-soft px-5 py-4 sm:px-6">
-            <DialogPrimitive.Close asChild>
-              <Button
-                variant="outline"
-                className={cn(
-                  footerButton,
-                  "border-line-strong bg-white text-ink hover:bg-page hover:text-ink",
+            {footer ?? (
+              <>
+                <DialogPrimitive.Close className={buttonClass("outline")}>
+                  {cancelLabel}
+                </DialogPrimitive.Close>
+                {confirmLabel && (
+                  <button
+                    type="button"
+                    className={buttonClass(confirmVariant)}
+                    onClick={() => {
+                      setOpen(false);
+                      showComingSoon(confirmFeature ?? confirmLabel);
+                    }}
+                  >
+                    {confirmIcon}
+                    {confirmLabel}
+                  </button>
                 )}
-              >
-                {cancelLabel}
-              </Button>
-            </DialogPrimitive.Close>
-            <Button
-              className={cn(
-                footerButton,
-                danger
-                  ? "bg-danger text-white hover:bg-danger/90"
-                  : "bg-brand text-white hover:bg-brand-hover",
-              )}
-              onClick={() => {
-                setOpen(false);
-                showComingSoon(confirmFeature);
-              }}
-            >
-              {confirmLabel}
-            </Button>
+              </>
+            )}
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
@@ -154,55 +152,26 @@ export function FormDialog({
   );
 }
 
-/** Label above a control, as in the design's forms. */
-export function DialogField({
-  id,
-  label,
-  className,
+/** Closes the popup it sits in; use inside a custom `footer`. */
+export const DialogClose = DialogPrimitive.Close;
+
+/** Footer button that closes the popup and shows the "in development" popup. */
+export function DialogComingSoonButton({
+  feature,
+  variant = "primary",
   children,
 }: {
-  id?: string;
-  label: string;
-  className?: string;
+  feature: string;
+  variant?: ButtonVariant;
   children: ReactNode;
 }) {
+  const showComingSoon = useComingSoon();
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      {id ? (
-        <label htmlFor={id} className="text-[13px] font-semibold text-ink-body">
-          {label}
-        </label>
-      ) : (
-        <span className="text-[13px] font-semibold text-ink-body">{label}</span>
-      )}
-      {children}
-    </div>
-  );
-}
-
-/** Checkbox row (18px, brand colour) used in the design's forms. */
-export function CheckRow({
-  label,
-  defaultChecked = true,
-  className,
-}: {
-  label: ReactNode;
-  defaultChecked?: boolean;
-  className?: string;
-}) {
-  return (
-    <label
-      className={cn(
-        "flex min-h-11 cursor-pointer items-center gap-2.5 text-sm",
-        className,
-      )}
+    <DialogPrimitive.Close
+      className={buttonClass(variant)}
+      onClick={() => showComingSoon(feature)}
     >
-      <input
-        type="checkbox"
-        defaultChecked={defaultChecked}
-        className="size-[18px] accent-brand"
-      />
-      {label}
-    </label>
+      {children}
+    </DialogPrimitive.Close>
   );
 }
