@@ -3,6 +3,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { UserText } from "@/components/shared/current-user";
+import { TodayText } from "@/components/shared/today";
 import { NewProjectDialog } from "@/components/approvals/project-dialogs";
 import { FeeDialog } from "@/components/fees/add-fee-dialog";
 import {
@@ -21,7 +23,7 @@ import { HeroLines } from "@/components/kit/illustrations";
 import { AllotWorkDialog } from "@/components/staff/allot-work-dialog";
 import { LogVisitDialog } from "@/components/visits/log-visit-dialog";
 import { feeTotals } from "@/lib/data/fees";
-import { admin, staffById, today } from "@/lib/data/staff";
+import { staffById } from "@/lib/data/staff";
 import { visits } from "@/lib/data/visits";
 import { needsAttention } from "@/lib/data/warnings";
 
@@ -31,9 +33,9 @@ export function DashboardHero() {
     <section className="relative flex flex-wrap items-end justify-between gap-6 overflow-hidden rounded-[14px] bg-navy px-6 py-7 text-white sm:px-8">
       <HeroLines className="hidden sm:block" />
       <div className="relative">
-        <div className="text-[13px] text-brand-light">{today.long}</div>
+        <div className="text-[13px] text-brand-light"><TodayText style="long" /></div>
         <h1 className="mt-1 mb-0 text-[28px] leading-tight sm:text-[34px]">
-          Good evening, {admin.name}
+          Welcome, <UserText field="firstName" />
         </h1>
         <p className="mt-1.5 mb-0 text-[15px] text-navy-text">
           {needsAttention.length} timeline warnings and {feeTotals.outstanding} in fees

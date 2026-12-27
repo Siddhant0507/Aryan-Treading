@@ -37,6 +37,12 @@ export const staffAccess: Record<StaffId, AccessSet> = {
   rs: set("V---", "----", "V---", "VA--"),
 };
 
+/** What every staff login can do today, until per-person access is saved in the database. */
+export const currentStaffAccess: [string, AccessAction[]][] = [
+  ...accessModules.map((m): [string, AccessAction[]] => [m, presets["No delete"][m]]),
+  ["Site visits", ["View", "Add", "Edit"]],
+];
+
 /** Site visits access, shown on the staff profile (Access control covers it under "the same rules"). */
 export const visitAccess: Record<StaffId, AccessAction[]> = {
   rk: ["View"],

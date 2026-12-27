@@ -5,8 +5,9 @@ import { buttonClass } from "@/components/kit/buttons";
 import { StatCard } from "@/components/kit/card";
 import { PageMain } from "@/components/kit/page";
 import { StaffCard } from "@/components/staff/staff-card";
-import { StaffDialog } from "@/components/staff/staff-dialogs";
 import { StaffHeader } from "@/components/staff/staff-header";
+import { AddStaffDialog } from "@/components/staff/staff-login-dialogs";
+import { StaffLogins } from "@/components/staff/staff-logins";
 import { staff } from "@/lib/data/staff";
 
 export const metadata: Metadata = { title: "Staff" };
@@ -18,7 +19,7 @@ export default function StaffPage() {
     <PageMain>
       <StaffHeader
         action={
-          <StaffDialog
+          <AddStaffDialog
             trigger={
               <button type="button" className={buttonClass("primary")}>
                 <PlusIcon size={16} />
@@ -28,6 +29,7 @@ export default function StaffPage() {
           />
         }
       />
+      <StaffLogins />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total staff" value={staff.length} />
         <StatCard label="Work allotted" value={sum("allotted")} />

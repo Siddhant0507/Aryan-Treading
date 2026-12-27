@@ -1,39 +1,37 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 
+import { signIn } from "@/app/login/actions";
 import { ForgotPasswordDialog } from "@/components/auth/forgot-password-dialog";
 import { ShieldIcon, UserIcon } from "@/components/icons";
 import { buttonClass } from "@/components/kit/buttons";
-import { CheckRow, Field, Input, Select } from "@/components/kit/form";
-import { admin, staff } from "@/lib/data/staff";
+import { Field, Input } from "@/components/kit/form";
 import { cn } from "@/lib/utils";
 
 type Role = "admin" | "staff";
 
-const roles: Record<Role, { label: string; hint: string; href: string; cta: string }> = {
+const roles: Record<Role, { label: string; hint: string; cta: string }> = {
   admin: {
     label: "Admin",
     hint: "Full access: approvals, clients, fees, staff, feasibility and access control.",
-    href: "/admin",
     cta: "Sign in as admin",
   },
   staff: {
     label: "Staff",
-    hint: "Pick your name. You see only the screens the admin has given you.",
-    href: "/app",
+    hint: "Use the email the admin added for you. You see only the screens the admin has given you.",
     cta: "Sign in as staff",
   },
 };
 
-/** Design only: the Admin / Staff switch changes the fields and button; no real sign-in yet. */
+/** The account must match the chosen Admin / Staff tab; the server checks it. */
 export function SignInForm() {
   const [role, setRole] = useState<Role>("admin");
   const current = roles[role];
+  const [state, action, pending] = useActionState(signIn, null);
 
   return (
-    <form className="flex w-full max-w-[400px] flex-col gap-5">
+    <form action={action} className="flex w-full max-w-[400px] flex-col gap-5">
       <div>
         <h2 className="m-0 text-[34px]">Sign in</h2>
         <p className="mt-1.5 mb-0 text-[15px] text-ink-muted">
@@ -71,15 +69,17 @@ export function SignInForm() {
       </div>
       <p className="-mt-2 mb-0 text-[13px] text-ink-muted">{current.hint}</p>
 
-      {role === "admin" ? (
-        <Field id="ad_email" label="Admin email">
-          <Input id="ad_email" type="email" autoComplete="username" defaultValue={admin.email} />
-        </Field>
-      ) : (
-        <Field id="st_name" label="Your name">
-          <Select id="st_name" options={staff.map((s) => `${s.name} · ${s.role}`)} />
-        </Field>
-      )}
+      <input type="hidden" name="tab" value={role} />
+      <Field id="email" label={role === "admin" ? "Admin email" : "Your email"}>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          defaultValue={state?.email}
+        />
+      </Field>
 
       <div className="flex flex-col gap-1.5">
         <div className="flex justify-between">
@@ -92,14 +92,18 @@ export function SignInForm() {
             </button>
           </ForgotPasswordDialog>
         </div>
-        <Input id="pw" type="password" autoComplete="current-password" defaultValue="password123" />
+        <Input id="pw" name="password" type="password" autoComplete="current-password" required />
       </div>
 
-      <CheckRow label="Keep me signed in on this device" className="text-ink-body" />
+      {state?.tab === role && (
+        <p role="alert" className="m-0 text-sm font-medium text-danger">
+          {state.error}
+        </p>
+      )}
 
-      <Link href={current.href} className={buttonClass("primary", "lg", "w-full")}>
-        {current.cta}
-      </Link>
+      <button type="submit" disabled={pending} className={buttonClass("primary", "lg", "w-full")}>
+        {pending ? "Signing in…" : current.cta}
+      </button>
 
       <div className="rounded-[10px] border border-line bg-panel px-4 py-3.5 text-[13px] leading-normal text-ink-body">
         Staff passwords and screen access are set by the admin in Access

@@ -25,41 +25,40 @@ const specializations = [
 ];
 const avatarTones: Tone[] = ["info", "purple", "teal", "success", "warn", "danger", "gold", "navy"];
 
-/** 6.3 Add staff member, or edit one when `member` is given. */
-export function StaffDialog({ trigger, member }: { trigger: ReactNode; member?: StaffMember }) {
-  const id = member?.id ?? "new";
-  const title = member ? "Edit staff member" : "Add staff member";
+/** 6.3 Edit staff member. Adding one is AddStaffDialog in staff-login-dialogs. */
+export function StaffDialog({ trigger, member }: { trigger: ReactNode; member: StaffMember }) {
+  const id = member.id;
   return (
     <FormDialog
       trigger={trigger}
-      title={title}
+      title="Edit staff member"
       width={640}
-      confirmLabel={member ? "Save changes" : "Add staff member"}
-      confirmFeature={member ? "Editing staff" : "Adding staff"}
+      confirmLabel="Save changes"
+      confirmFeature="Editing staff"
     >
       <FormGrid>
         <Field id={`as_name_${id}`} label="Full name">
-          <Input id={`as_name_${id}`} placeholder="e.g. Kiran Mane" defaultValue={member?.name} />
+          <Input id={`as_name_${id}`} placeholder="e.g. Kiran Mane" defaultValue={member.name} />
         </Field>
         <Field id={`as_des_${id}`} label="Designation">
-          <Input id={`as_des_${id}`} placeholder="e.g. Junior architect" defaultValue={member?.role} />
+          <Input id={`as_des_${id}`} placeholder="e.g. Junior architect" defaultValue={member.role} />
         </Field>
         <Field id={`as_spec_${id}`} label="Specialization">
           <Select
             id={`as_spec_${id}`}
             options={specializations}
-            defaultValue={specializations.find((s) => member?.role.startsWith(s.split(" ")[0]))}
+            defaultValue={specializations.find((s) => member.role.startsWith(s.split(" ")[0]))}
           />
         </Field>
         <Field id={`as_phone_${id}`} label="Phone (WhatsApp)">
-          <Input id={`as_phone_${id}`} type="tel" defaultValue={member?.phone ?? "+91 "} />
+          <Input id={`as_phone_${id}`} type="tel" defaultValue={member.phone} />
         </Field>
         <Field id={`as_email_${id}`} label="Email" className="sm:col-span-2">
           <Input
             id={`as_email_${id}`}
             type="email"
             placeholder="name@laxmiassociates.in"
-            defaultValue={member?.email}
+            defaultValue={member.email}
           />
         </Field>
         <fieldset className="m-0 border-0 p-0 sm:col-span-2">
@@ -75,16 +74,13 @@ export function StaffDialog({ trigger, member }: { trigger: ReactNode; member?: 
                   type="radio"
                   name={`as_col_${id}`}
                   aria-label={`Colour ${i + 1}`}
-                  defaultChecked={(member?.tone ?? "info") === t}
+                  defaultChecked={member.tone === t}
                   className="absolute opacity-0"
                 />
               </label>
             ))}
           </div>
         </fieldset>
-        <Field id={`as_pw_${id}`} label={member ? "New password (leave empty to keep)" : "Login password"}>
-          <Input id={`as_pw_${id}`} type="password" />
-        </Field>
         <Field id={`as_acc_${id}`} label="Starting access">
           <Select id={`as_acc_${id}`} options={["View only", "No delete", "Full access", "No access"]} />
         </Field>

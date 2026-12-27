@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
-import { useState, type ReactNode } from "react";
+import { startTransition, useState, type ReactNode } from "react";
 
+import { signOut } from "@/app/login/actions";
 import { KeyIcon, SignOutIcon, UserIcon } from "@/components/icons";
-import { Avatar } from "@/components/kit/badges";
-import { me } from "@/lib/data/my-work";
-import { staffById } from "@/lib/data/staff";
+import { UserAvatar, UserText } from "@/components/shared/current-user";
 import { cn } from "@/lib/utils";
 
 const itemClass =
@@ -16,7 +15,6 @@ const itemClass =
 /** Staff account menu: profile and access, change password, sign out. */
 export function StaffAccountMenu({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const m = staffById(me.staffId);
   return (
     <>
       {open && <div aria-hidden="true" className="fixed inset-0 z-40 bg-[rgba(20,26,34,0.35)]" />}
@@ -31,10 +29,10 @@ export function StaffAccountMenu({ children }: { children: ReactNode }) {
             className="z-50 flex w-63 flex-col gap-0.5 rounded-xl bg-white p-2 text-ink shadow-[0_16px_40px_rgba(20,26,34,0.35)]"
           >
             <div className="mb-1 flex items-center gap-3 border-b border-line-soft px-3 pt-2.5 pb-3">
-              <Avatar initials={m.initials} tone={m.tone} size={36} />
+              <UserAvatar size={36} />
               <div className="flex min-w-0 flex-col">
-                <span className="text-sm font-semibold">{m.name}</span>
-                <span className="truncate text-xs text-ink-muted">{m.email}</span>
+                <span className="text-sm font-semibold"><UserText field="name" /></span>
+                <span className="truncate text-xs text-ink-muted"><UserText field="email" /></span>
               </div>
             </div>
             <DropdownMenu.Item asChild className={itemClass}>
@@ -50,11 +48,12 @@ export function StaffAccountMenu({ children }: { children: ReactNode }) {
               </Link>
             </DropdownMenu.Item>
             <DropdownMenu.Separator className="my-1 h-px bg-line-soft" />
-            <DropdownMenu.Item asChild className={cn(itemClass, "text-danger hover:text-danger")}>
-              <Link href="/login">
-                <SignOutIcon />
-                Sign out
-              </Link>
+            <DropdownMenu.Item
+              className={cn(itemClass, "text-danger hover:text-danger")}
+              onSelect={() => startTransition(() => signOut())}
+            >
+              <SignOutIcon />
+              Sign out
             </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>

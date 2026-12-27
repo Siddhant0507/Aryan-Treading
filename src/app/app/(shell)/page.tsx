@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
 import { DeskHome } from "@/components/staff-app/desk-home";
+import { UserText } from "@/components/shared/current-user";
+import { TodayText } from "@/components/shared/today";
 import { MyWorkList } from "@/components/staff-app/my-work-list";
 import { StaffBody, StaffTopBar } from "@/components/staff-app/staff-shell";
-import { me, myWork } from "@/lib/data/my-work";
+import { myWork } from "@/lib/data/my-work";
 
 export const metadata: Metadata = { title: "My work" };
 
@@ -18,8 +20,8 @@ export default function StaffHomePage() {
       <div className="lg:hidden">
       <StaffBody>
         <div>
-          <div className="text-[13px] text-ink-muted">{me.date}</div>
-          <div className="font-heading text-2xl font-bold">Hi {me.firstName}</div>
+          <div className="text-[13px] text-ink-muted"><TodayText style="day" /></div>
+          <div className="font-heading text-2xl font-bold">Hi <UserText field="firstName" /></div>
         </div>
         {overdue + today > 0 && (
           <div role="alert" className="rounded-[10px] bg-danger-soft p-3 text-[13.5px] text-[#7A1A12]">

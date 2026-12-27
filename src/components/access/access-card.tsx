@@ -2,12 +2,9 @@
 
 import { useState } from "react";
 
-import { KeyIcon } from "@/components/icons";
 import { Avatar } from "@/components/kit/badges";
-import { buttonClass, chipClass } from "@/components/kit/buttons";
+import { chipClass } from "@/components/kit/buttons";
 import { Card } from "@/components/kit/card";
-import { inputClass } from "@/components/kit/form";
-import { ComingSoon } from "@/components/shared/coming-soon";
 import {
   accessActions,
   accessModules,
@@ -19,7 +16,7 @@ import {
 import type { StaffMember } from "@/lib/data/staff";
 import { cn } from "@/lib/utils";
 
-/** One staff member's password reset, presets and per-screen permissions. */
+/** One staff member's presets and per-screen permissions. */
 export function AccessCard({ member: m }: { member: StaffMember }) {
   const [access, setAccess] = useState(staffAccess[m.id]);
 
@@ -39,20 +36,6 @@ export function AccessCard({ member: m }: { member: StaffMember }) {
         <div className="min-w-0 flex-1">
           <b>{m.name}</b>
           <div className="text-[12.5px] text-ink-muted">{m.role}</div>
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            type="password"
-            aria-label={`New password for ${m.name}`}
-            placeholder="New password"
-            className={cn(inputClass, "h-9 w-[170px]")}
-          />
-          <ComingSoon feature="Setting staff passwords">
-            <button type="button" className={buttonClass("outline", "sm")}>
-              <KeyIcon size={16} />
-              Set
-            </button>
-          </ComingSoon>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">

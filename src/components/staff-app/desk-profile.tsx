@@ -1,38 +1,22 @@
-import Link from "next/link";
-
-import { SignOutIcon } from "@/components/icons";
-import { Avatar } from "@/components/kit/badges";
+import { signOut } from "@/app/login/actions";
+import { ChangePasswordDialog } from "@/components/auth/change-password-dialog";
+import { KeyIcon, SignOutIcon } from "@/components/icons";
+import { UserAvatar, UserText } from "@/components/shared/current-user";
 import { buttonClass } from "@/components/kit/buttons";
 import { Card, SectionCard } from "@/components/kit/card";
-import { Field, Input } from "@/components/kit/form";
 import { tdClass, thClass, TableScroll } from "@/components/kit/page";
-import { ComingSoon } from "@/components/shared/coming-soon";
-import {
-  accessActions,
-  accessModules,
-  staffAccess,
-  visitAccess,
-  type AccessAction,
-} from "@/lib/data/access";
-import { me } from "@/lib/data/my-work";
-import { admin, staffById } from "@/lib/data/staff";
+import { accessActions, currentStaffAccess } from "@/lib/data/access";
 
 /** 13.3 Staff desktop profile: access table and change password. */
 export function DeskProfile() {
-  const m = staffById(me.staffId);
-  const rows: [string, AccessAction[]][] = [
-    ...accessModules.map((mod) => [mod, staffAccess[m.id][mod]] as [string, AccessAction[]]),
-    ["Site visits", visitAccess[m.id]],
-  ];
-
   return (
     <main className="flex flex-col gap-6 px-10 py-8">
       <Card className="flex items-center gap-[18px]">
-        <Avatar initials={m.initials} tone={m.tone} size={72} />
+        <UserAvatar size={72} />
         <div className="flex-1">
-          <h1 className="m-0 text-[30px]">{m.name}</h1>
+          <h1 className="m-0 text-[30px]"><UserText field="name" /></h1>
           <div className="text-sm text-ink-muted">
-            {m.role} · {m.phone} · {m.email}
+            <UserText field="contact" />
           </div>
         </div>
       </Card>
@@ -51,7 +35,7 @@ export function DeskProfile() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map(([name, allowed]) => (
+                {currentStaffAccess.map(([name, allowed]) => (
                   <tr key={name}>
                     <td className={tdClass}>{name}</td>
                     {accessActions.map((a) => (
@@ -73,31 +57,30 @@ export function DeskProfile() {
             </table>
           </TableScroll>
           <p className="mt-3 mb-0 text-[13px] text-ink-muted">
-            Set by the admin. Ask {admin.name} to change it.
+            Set by the admin.
           </p>
         </SectionCard>
         <div id="change-password" className="scroll-mt-6">
-          <SectionCard title="Change password">
+          <SectionCard title="Password">
             <div className="flex flex-col gap-3.5">
-              <Field id="sp_cur" label="Current password">
-                <Input id="sp_cur" type="password" autoComplete="current-password" />
-              </Field>
-              <Field id="sp_new" label="New password">
-                <Input id="sp_new" type="password" autoComplete="new-password" />
-              </Field>
-              <Field id="sp_new2" label="Confirm new password">
-                <Input id="sp_new2" type="password" autoComplete="new-password" />
-              </Field>
+              <p className="m-0 text-sm text-ink-muted">
+                Changing your password signs you out on your other devices.
+              </p>
               <div className="flex flex-wrap gap-2.5">
-                <ComingSoon feature="Changing passwords">
-                  <button type="button" className={buttonClass("primary")}>
-                    Save password
+                <ChangePasswordDialog
+                  trigger={
+                    <button type="button" className={buttonClass("primary")}>
+                      <KeyIcon size={16} />
+                      Change password
+                    </button>
+                  }
+                />
+                <form action={signOut}>
+                  <button type="submit" className={buttonClass("danger")}>
+                    <SignOutIcon size={16} />
+                    Sign out
                   </button>
-                </ComingSoon>
-                <Link href="/login" className={buttonClass("danger")}>
-                  <SignOutIcon size={16} />
-                  Sign out
-                </Link>
+                </form>
               </div>
             </div>
           </SectionCard>

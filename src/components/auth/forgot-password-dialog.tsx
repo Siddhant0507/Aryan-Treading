@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 
 import { Field, Input } from "@/components/kit/form";
 import { FormDialog } from "@/components/shared/form-dialog";
-import { admin } from "@/lib/data/staff";
 
 /** 1.2 Forgot password: staff ask the admin; the admin gets a reset link. Design only. */
 export function ForgotPasswordDialog({ children }: { children: ReactNode }) {
@@ -22,7 +21,7 @@ export function ForgotPasswordDialog({ children }: { children: ReactNode }) {
         enter your email and we will send a reset link.
       </p>
       <Field id="fp_email" label="Admin email">
-        <Input id="fp_email" type="email" defaultValue={admin.email} />
+        <Input id="fp_email" type="email" />
       </Field>
     </FormDialog>
   );

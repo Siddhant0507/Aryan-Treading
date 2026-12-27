@@ -11,9 +11,11 @@ import { SectionCard, StatCard } from "@/components/kit/card";
 import { inputClass } from "@/components/kit/form";
 import { HeroLines } from "@/components/kit/illustrations";
 import { Bar } from "@/components/kit/progress";
+import { UserText } from "@/components/shared/current-user";
+import { TodayText } from "@/components/shared/today";
 import { StaffWorkDialog } from "@/components/staff-app/staff-work-dialog";
 import { LogVisitDialog } from "@/components/visits/log-visit-dialog";
-import { docsToCollect, me, myProjectIds, myWork } from "@/lib/data/my-work";
+import { docsToCollect, myProjectIds, myWork } from "@/lib/data/my-work";
 import { projectById } from "@/lib/data/projects";
 import { admin } from "@/lib/data/staff";
 import { priorityTone, workStatuses, type WorkStatus } from "@/lib/data/work";
@@ -52,8 +54,8 @@ export function DeskHome() {
       <section className="relative flex flex-wrap items-end justify-between gap-4 overflow-hidden rounded-[14px] bg-navy px-7 py-6 text-white">
         <HeroLines />
         <div className="relative">
-          <div className="text-[13px] text-brand-light">{me.longDate}</div>
-          <h1 className="mt-1 mb-0 text-[32px] text-white">Good evening, {me.firstName}</h1>
+          <div className="text-[13px] text-brand-light"><TodayText style="long" /></div>
+          <h1 className="mt-1 mb-0 text-[32px] text-white">Welcome, <UserText field="firstName" /></h1>
           <p className="mt-1.5 mb-0 text-[15px] text-navy-text">
             {overdue} works are overdue and {today} is due today.
           </p>

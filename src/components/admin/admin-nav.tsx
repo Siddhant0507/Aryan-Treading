@@ -12,7 +12,7 @@ import {
 } from "@/components/admin/nav-items";
 import { BrandBlock } from "@/components/brand/brand-block";
 import { MoreIcon, UpDownIcon } from "@/components/icons";
-import { Avatar } from "@/components/kit/badges";
+import { UserAvatar, UserText } from "@/components/shared/current-user";
 import {
   Sheet,
   SheetClose,
@@ -22,7 +22,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { admin } from "@/lib/data/staff";
 import { cn } from "@/lib/utils";
 
 export function NavBadge({ count }: { count: number }) {
@@ -75,10 +74,10 @@ export function AdminSidebar() {
           aria-label="Account menu"
           className="mt-auto flex items-center gap-3 border-t border-navy-line p-3 text-left hover:bg-navy-raised/60 data-[state=open]:bg-navy-raised"
         >
-          <Avatar initials={admin.initials} tone="navy" size={36} className="bg-navy-avatar" />
+          <UserAvatar size={36} className="bg-navy-avatar text-white" />
           <span className="flex flex-col">
-            <span className="text-sm font-semibold text-white">{admin.name}</span>
-            <span className="text-xs text-navy-muted">{admin.role}</span>
+            <span className="text-sm font-semibold text-white"><UserText field="name" /></span>
+            <span className="text-xs text-navy-muted"><UserText field="role" /></span>
           </span>
           <UpDownIcon size={16} className="ml-auto text-navy-muted" />
         </button>
@@ -96,9 +95,9 @@ export function AdminTopBar() {
         <button
           type="button"
           aria-label="Account menu"
-          className="flex size-11 flex-none items-center justify-center rounded-full bg-navy-avatar text-[13px] font-semibold text-white"
+          className="flex size-11 flex-none items-center justify-center rounded-full"
         >
-          {admin.initials}
+          <UserAvatar size={44} className="bg-navy-avatar text-white" />
         </button>
       </AdminAccountMenu>
     </header>

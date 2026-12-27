@@ -14,12 +14,14 @@ import {
 import { ComingSoon } from "@/components/shared/coming-soon";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { projects } from "@/lib/data/projects";
-import { staff, today } from "@/lib/data/staff";
+import { useToday } from "@/components/shared/today";
+import { staff } from "@/lib/data/staff";
 import { visitStages, type Visit } from "@/lib/data/visits";
 
 /** 7.4 Log site visit (or edit one, when `visit` is given). */
 export function LogVisitDialog({ trigger, visit }: { trigger: ReactNode; visit?: Visit }) {
   const editing = Boolean(visit);
+  const today = useToday("short");
   return (
     <FormDialog
       trigger={trigger}
@@ -37,7 +39,7 @@ export function LogVisitDialog({ trigger, visit }: { trigger: ReactNode; visit?:
           />
         </Field>
         <Field id="lv_date" label="Visit date">
-          <Input id="lv_date" defaultValue={visit?.date ?? today.short} />
+          <Input id="lv_date" defaultValue={visit?.date ?? today} />
         </Field>
         <Field id="lv_staff" label="Visited by">
           <Select

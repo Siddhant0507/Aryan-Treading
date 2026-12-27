@@ -9,7 +9,7 @@ import { isNavActive } from "@/components/admin/nav-items";
 import { BrandBlock } from "@/components/brand/brand-block";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { BackIcon, ListIcon, MoreIcon, PinIcon, UpDownIcon, UserIcon } from "@/components/icons";
-import { Avatar } from "@/components/kit/badges";
+import { UserAvatar, UserText } from "@/components/shared/current-user";
 import { StaffAccountMenu } from "@/components/staff-app/staff-account-menu";
 import { staffNav } from "@/components/staff-app/staff-nav-items";
 import {
@@ -21,14 +21,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { me } from "@/lib/data/my-work";
-import { staffById } from "@/lib/data/staff";
 import { cn } from "@/lib/utils";
 
 /** Desktop (≥1024px): dark sidebar with the staff sections and the account menu. */
 export function StaffSidebar() {
   const path = usePathname();
-  const m = staffById(me.staffId);
   return (
     <nav
       aria-label="Main"
@@ -49,10 +46,10 @@ export function StaffSidebar() {
           aria-label="Account menu"
           className="mt-auto flex items-center gap-3 border-t border-navy-line p-3 text-left hover:bg-navy-raised/60 data-[state=open]:bg-navy-raised"
         >
-          <Avatar initials={m.initials} tone={m.tone} size={36} />
+          <UserAvatar size={36} />
           <span className="flex flex-col">
-            <span className="text-sm font-semibold text-white">{m.name}</span>
-            <span className="text-xs text-navy-muted">{m.role}</span>
+            <span className="text-sm font-semibold text-white"><UserText field="name" /></span>
+            <span className="text-xs text-navy-muted"><UserText field="role" /></span>
           </span>
           <UpDownIcon size={16} className="ml-auto text-navy-muted" />
         </button>

@@ -111,9 +111,3 @@ export const firm = {
   tagline: "and Consultants",
   services: "Architects · Approvals · Feasibility",
 };
-
-/** Today in the sample data. */
-export const today = {
-  long: "Saturday, 26 December 2026",
-  short: "26 Dec 2026",
-};

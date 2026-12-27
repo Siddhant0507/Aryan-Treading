@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 
 import { LogoMark } from "@/components/brand/logo-mark";
 import { PrintButton } from "@/components/reports/print-button";
-import { firm, today } from "@/lib/data/staff";
+import { TodayText } from "@/components/shared/today";
+import { firm } from "@/lib/data/staff";
 import { cn } from "@/lib/utils";
 
 /** Grey backdrop with a toolbar (Back, Save as PDF) around one A4-like sheet. Prints as the sheet alone. */
@@ -50,7 +51,7 @@ export function Letterhead({ title }: { title: string }) {
       <div className="text-right text-xs text-ink-muted">
         {title}
         <br />
-        <b className="text-ink">{today.short}</b>
+        <b className="text-ink"><TodayText style="short" /></b>
       </div>
     </header>
   );

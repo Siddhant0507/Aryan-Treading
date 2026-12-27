@@ -24,9 +24,6 @@ export type MyWork = {
 
 export const me = {
   staffId: "ap" as const,
-  firstName: "Amit",
-  date: "Saturday, 26 Dec",
-  longDate: "Saturday, 26 December 2026",
 };
 
 export const myWork: MyWork[] = [

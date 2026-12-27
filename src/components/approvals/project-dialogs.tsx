@@ -17,7 +17,8 @@ import { toneText } from "@/components/kit/tone";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { authorities } from "@/lib/data/authorities";
 import { stageUpdates } from "@/lib/data/projects";
-import { staff, today } from "@/lib/data/staff";
+import { useToday } from "@/components/shared/today";
+import { staff } from "@/lib/data/staff";
 
 const buildingUses = ["Residential", "Commercial", "Mixed use", "Industrial", "Institutional"];
 
@@ -103,6 +104,7 @@ export function UpdateStageDialog({
   trigger: ReactNode;
   projectName: string;
 }) {
+  const today = useToday("short");
   return (
     <FormDialog
       trigger={trigger}
@@ -128,7 +130,7 @@ export function UpdateStageDialog({
       </fieldset>
       <FormGrid>
         <Field id="us_date" label="Date">
-          <Input id="us_date" defaultValue={today.short} />
+          <Input id="us_date" defaultValue={today} />
         </Field>
         <Field id="us_ref" label="Reference / outward no.">
           <Input id="us_ref" placeholder="e.g. DR/NOC/2026/118" />

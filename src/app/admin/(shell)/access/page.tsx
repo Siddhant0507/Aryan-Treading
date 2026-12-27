@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
 import { AccessCard } from "@/components/access/access-card";
+import { ChangePasswordDialog } from "@/components/auth/change-password-dialog";
 import { buttonClass } from "@/components/kit/buttons";
 import { Card } from "@/components/kit/card";
-import { Input } from "@/components/kit/form";
 import { PageHeader, PageMain } from "@/components/kit/page";
-import { ComingSoon } from "@/components/shared/coming-soon";
+import { StaffLogins } from "@/components/staff/staff-logins";
 import { staff } from "@/lib/data/staff";
 
 export const metadata: Metadata = { title: "Access control" };
@@ -19,17 +19,18 @@ export default function AccessPage() {
         <div className="min-w-[240px] flex-1">
           <h2 className="m-0 text-[19px]">Admin password</h2>
           <p className="mt-0.5 mb-0 text-[13px] text-ink-muted">
-            Change the default password before giving staff access.
+            Changing it signs you out on your other devices.
           </p>
         </div>
-        <Input type="password" aria-label="Current admin password" placeholder="Current" className="w-full sm:w-[180px]" />
-        <Input type="password" aria-label="New admin password" placeholder="New password" className="w-full sm:w-[180px]" />
-        <ComingSoon feature="Changing the admin password">
-          <button type="button" className={buttonClass("primary")}>
-            Change
-          </button>
-        </ComingSoon>
+        <ChangePasswordDialog
+          trigger={
+            <button type="button" className={buttonClass("primary")}>
+              Change password
+            </button>
+          }
+        />
       </Card>
+      <StaffLogins />
       {staff.map((m) => (
         <AccessCard key={m.id} member={m} />
       ))}
