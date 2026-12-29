@@ -1,7 +1,7 @@
 import type { AuthorityId } from "@/lib/data/authorities";
 import type { StaffId } from "@/lib/data/staff";
 
-/** Sample approval projects, as drawn on the dashboard, Approvals list and project page. */
+/** Sample approval projects, as drawn on the dashboard, Projects list and project page. */
 
 /** Where each of the three stages stands. */
 export type StageState = "done" | "active" | "hold" | "idle";

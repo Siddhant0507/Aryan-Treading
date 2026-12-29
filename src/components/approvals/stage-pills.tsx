@@ -33,20 +33,22 @@ export function AuthorityTag({ id, className }: { id: AuthorityId; className?: s
 export function StagePills({
   stages,
   labels = "long",
+  names = labels === "long" ? stageNames : stageShort,
   className,
 }: {
   stages: readonly StageState[];
   labels?: "long" | "short";
+  /** For projects with their own stages. */
+  names?: readonly string[];
   className?: string;
 }) {
-  const names = labels === "long" ? stageNames : stageShort;
   return (
     <div className={cn("flex gap-1", className)}>
       {stages.map((state, i) => (
         <div
-          key={names[i]}
+          key={i}
           className={cn(
-            "min-w-0 flex-1 rounded-md px-2 text-center text-xs font-semibold",
+            "min-w-0 flex-1 truncate rounded-md px-2 text-center text-xs font-semibold",
             labels === "long" ? "py-1.5 leading-tight sm:whitespace-nowrap" : "py-[5px] whitespace-nowrap",
             toneClass[stageTone[state]],
           )}

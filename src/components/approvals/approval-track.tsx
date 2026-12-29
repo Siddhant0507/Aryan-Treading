@@ -8,6 +8,8 @@ import {
   type StageState,
   type TrackStep,
 } from "@/lib/data/projects";
+import { currentStage, stageStates } from "@/lib/project-options";
+import type { ProjectUpdate, SavedProject } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
 const stageBadge: Record<StageState, { label: string; tone: Tone }> = {
@@ -45,11 +47,14 @@ function StageHeader({
   title,
   sub,
   state,
+  idleLabel,
 }: {
   number: number;
   title: string;
   sub: string;
   state: StageState;
+  /** Badge for an idle stage that isn't locked. */
+  idleLabel?: string;
 }) {
   const badge = stageBadge[state];
   const current = state === "active" || state === "hold";
@@ -67,7 +72,7 @@ function StageHeader({
         <h3 className="m-0 text-lg">{title}</h3>
         <div className="text-[12.5px] text-ink-muted">{sub}</div>
       </div>
-      <Pill tone={badge.tone}>{badge.label}</Pill>
+      <Pill tone={badge.tone}>{(state === "idle" && idleLabel) || badge.label}</Pill>
     </div>
   );
 }
@@ -75,8 +80,8 @@ function StageHeader({
 function Steps({ steps }: { steps: TrackStep[] }) {
   return (
     <ol className="m-0 ml-2.5 list-none border-l-2 border-track py-0 pr-0 pl-5">
-      {steps.map((s) => (
-        <li key={s.title} className="flex gap-3 py-2.5">
+      {steps.map((s, i) => (
+        <li key={`${i}-${s.title}`} className="flex gap-3 py-2.5">
           <span
             aria-hidden="true"
             className={cn(
@@ -129,7 +134,13 @@ const lockedSub = [
 ];
 
 /** 3.3 The three-stage approval track: steps of the current stage, then what later stages hold. */
-export function ApprovalTrack({ project }: { project: Project }) {
+export function ApprovalTrack({
+  project,
+  viewOnly = false,
+}: {
+  project: Project;
+  viewOnly?: boolean;
+}) {
   const steps = project.id === "sharma-residence" ? sharmaTrack : genericTrack(project);
   return (
     <div className="flex flex-col gap-[22px]">
@@ -141,7 +152,7 @@ export function ApprovalTrack({ project }: { project: Project }) {
               <StageHeader
                 number={1}
                 title={title}
-                sub="Head of work · all NOCs are part of this stage · started 12 Nov"
+                sub={`${viewOnly ? "View only · " : ""}Head of work · all NOCs are part of this stage · started 12 Nov`}
                 state={state}
               />
               {state !== "done" && <Steps steps={steps} />}
@@ -161,6 +172,82 @@ export function ApprovalTrack({ project }: { project: Project }) {
                 <li key={c}>{c}</li>
               ))}
             </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const updateTitle: Record<Exclude<ProjectUpdate["kind"], "note">, (stage: string) => string> = {
+  started: (stage) => `${stage} started`,
+  approved: (stage) => `${stage} approved`,
+  hold: () => "Put on hold",
+  resume: () => "Active again",
+};
+
+const laterContents: Record<string, string[]> = { plinth: stageContents[1], oc: stageContents[2] };
+
+/** The approval track of a saved project: its stages, NOCs and recorded updates. */
+export function SavedApprovalTrack({
+  project,
+  updates,
+}: {
+  project: SavedProject;
+  updates: ProjectUpdate[];
+}) {
+  const stages = stageStates(project);
+  const current = currentStage(project.stages)?.key;
+  return (
+    <div className="flex flex-col gap-[22px]">
+      {stages.map((s, i) => {
+        const locked = s.status === "not_started" && s.key !== current;
+        const steps = updates
+          .filter((u) => u.stageKey === s.key)
+          .map((u): TrackStep => ({
+            title: u.kind === "note" ? u.note! : updateTitle[u.kind](s.name),
+            detail: [u.date, u.reference, u.kind !== "note" && u.note].filter(Boolean).join(" · "),
+            state: u.kind === "approved" || s.state === "done" ? "done" : "active",
+          }));
+        const on = s.date ? ` ${s.date}` : "";
+        const sub = locked
+          ? `Opens when ${stages[i - 1].name.toLowerCase()} is approved`
+          : s.status === "approved"
+            ? `Approved${on}`
+            : s.status === "in_progress"
+              ? `Started${on}`
+              : "Ready to start";
+        const nocs = s.key === "bp" ? project.nocs : [];
+        const contents = locked ? (laterContents[s.key] ?? []) : [];
+        return (
+          <div key={s.key} className={cn(i > 0 && "border-t border-line-soft pt-[18px]")}>
+            <StageHeader
+              number={i + 1}
+              title={s.name}
+              sub={sub}
+              state={s.state}
+              idleLabel={locked ? undefined : "Not started"}
+            />
+            {nocs.length > 0 && (
+              <div className="mt-2 ml-11">
+                <div className="text-[12.5px] text-ink-muted">NOCs needed</div>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {nocs.map((n) => (
+                    <Pill key={n} tone="idle">
+                      {n}
+                    </Pill>
+                  ))}
+                </div>
+              </div>
+            )}
+            {steps.length > 0 && <Steps steps={steps} />}
+            {contents.length > 0 && (
+              <ul className="mt-1.5 mb-0 ml-[54px] p-0 text-[13.5px] leading-[1.9] text-ink-muted">
+                {contents.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            )}
           </div>
         );
       })}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { AuthorityTag } from "@/components/approvals/stage-pills";
-import { PlusIcon } from "@/components/icons";
+import { BoardIcon, PlusIcon } from "@/components/icons";
 import { Pill } from "@/components/kit/badges";
 import { buttonClass, chipClass, linkClass } from "@/components/kit/buttons";
 import { SectionCard, StatCard } from "@/components/kit/card";
@@ -77,7 +77,18 @@ export function DeskHome() {
         <StatCard label="Done this month" value={done.length} valueClass="text-success" />
       </div>
 
-      <SectionCard title="My work" actions={<span className="text-[13px] text-ink-muted">Allotted by {admin.name}</span>}>
+      <SectionCard
+        title="My work"
+        actions={
+          <>
+            <span className="text-[13px] text-ink-muted">Allotted by {admin.name}</span>
+            <Link href="/app/task-board" className={buttonClass("outline", "sm")}>
+              <BoardIcon size={16} />
+              Board view
+            </Link>
+          </>
+        }
+      >
         <div role="group" aria-label="Show work" className="mb-2 flex flex-wrap gap-2">
           {chips.map(([id, label]) => (
             <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)} className={chipClass(filter === id)}>
@@ -132,11 +143,11 @@ export function DeskHome() {
       </SectionCard>
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-        <SectionCard title="My projects" actions={<Link href="/app/approvals" className={linkClass}>Approvals</Link>}>
+        <SectionCard title="My projects" actions={<Link href="/app/projects" className={linkClass}>All projects</Link>}>
           {myProjectIds.map((id) => {
             const p = projectById(id)!;
             return (
-              <Link key={id} href={`/app/approvals/${id}`} className="block border-b border-line-soft py-3 text-ink no-underline last:border-b-0 hover:text-ink">
+              <Link key={id} href={`/app/projects/${id}`} className="block border-b border-line-soft py-3 text-ink no-underline last:border-b-0 hover:text-ink">
                 <div className="mb-1.5 flex justify-between gap-2">
                   <b className="text-sm">{p.name}</b>
                   <AuthorityTag id={p.authority} />

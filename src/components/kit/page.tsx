@@ -53,7 +53,7 @@ export function PageHeader({
   );
 }
 
-/** "Approvals / Sharma Residence" trail. */
+/** "Projects / Sharma Residence" trail. */
 export function Breadcrumb({
   items,
 }: {
@@ -92,6 +92,6 @@ export function TableScroll({
   className?: string;
 }) {
   return (
-    <div className={cn("-mx-1 overflow-x-auto px-1", className)}>{children}</div>
+    <div className={cn("relative -mx-1 overflow-x-auto px-1", className)}>{children}</div>
   );
 }

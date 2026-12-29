@@ -71,7 +71,7 @@ export function FeesBoard() {
               <h2 className="m-0 text-[21px]">{p.name}</h2>
               <div className="flex flex-wrap items-center gap-2.5">
                 <AuthorityTag id={p.authority} />
-                <Link href={`/admin/approvals/${p.id}/report`} className={buttonClass("outline", "sm")}>
+                <Link href={`/admin/projects/${p.id}/report`} className={buttonClass("outline", "sm")}>
                   <PrintIcon size={15} />
                   PDF
                 </Link>

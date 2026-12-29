@@ -49,6 +49,14 @@ export const ChecklistIcon = icon(
   </>,
 );
 export const ChatIcon = icon(<path d="M4 5h16v11H8l-4 4z" />);
+export const BoardIcon = icon(
+  <>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M9 4v16" />
+    <path d="M15 4v16" />
+  </>,
+);
+export const CommentIcon = icon(<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />);
 export const TeamIcon = icon(
   <>
     <circle cx="9" cy="8" r="4" />

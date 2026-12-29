@@ -1,4 +1,5 @@
 import {
+  BoardIcon,
   BuildingIcon,
   CalculatorIcon,
   ChatIcon,
@@ -30,9 +31,10 @@ export type NavItem = {
 /** Admin sections, in the sidebar's order. */
 export const adminNav: NavItem[] = [
   { href: "/admin", label: "Dashboard", short: "Home", icon: DashboardIcon, exact: true },
-  { href: "/admin/approvals", label: "Approvals", short: "Approvals", icon: BuildingIcon },
+  { href: "/admin/projects", label: "Projects", short: "Projects", icon: BuildingIcon },
   { href: "/admin/checklist", label: "Document checklist", short: "Checklist", icon: ChecklistIcon },
   { href: "/admin/clients", label: "Clients", short: "Clients", icon: ChatIcon },
+  { href: "/admin/task-board", label: "Task board", short: "Board", icon: BoardIcon },
   { href: "/admin/staff", label: "Staff and work", short: "Staff", icon: TeamIcon },
   {
     href: "/admin/warnings",
@@ -54,7 +56,7 @@ export const adminNav: NavItem[] = [
 ];
 
 /** Shown as tabs on phones; the rest sit under More. */
-export const adminTabHrefs = ["/admin", "/admin/approvals", "/admin/checklist", "/admin/staff"];
+export const adminTabHrefs = ["/admin", "/admin/projects", "/admin/checklist", "/admin/staff"];
 
 export function isNavActive(item: NavItem, pathname: string) {
   const under = (h: string) => pathname === h || pathname.startsWith(`${h}/`);

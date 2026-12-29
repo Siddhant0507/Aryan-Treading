@@ -71,13 +71,14 @@ export function AccessCard({ member: m }: { member: StaffMember }) {
               </legend>
               <div aria-hidden="true" className="mb-1.5 text-[13px] font-semibold">
                 {mod}
-                {hidden && " · hidden"}
+                {hidden ? " · hidden" : mod === "Projects" && " · staff view only"}
               </div>
               {accessActions.map((act) => (
                 <label key={act} className="mr-2.5 inline-flex items-center gap-1 text-[12.5px]">
                   <input
                     type="checkbox"
                     checked={access[mod].includes(act)}
+                    disabled={mod === "Projects" && act !== "View"}
                     onChange={(e) => toggle(mod, act, e.target.checked)}
                     className="size-4 accent-navy"
                   />

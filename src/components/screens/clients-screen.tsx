@@ -23,14 +23,16 @@ export function ClientsScreen({ ws }: { ws: Workspace }) {
                 WhatsApp templates
               </Link>
             )}
-            <NewProjectDialog
-              trigger={
-                <button type="button" className={buttonClass("primary")}>
-                  <PlusIcon size={16} />
-                  New project and client
-                </button>
-              }
-            />
+            {ws === "admin" && (
+              <NewProjectDialog
+                trigger={
+                  <button type="button" className={buttonClass("primary")}>
+                    <PlusIcon size={16} />
+                    New project and client
+                  </button>
+                }
+              />
+            )}
           </>
         }
       />

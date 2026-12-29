@@ -1,9 +1,9 @@
 import type { StaffId } from "@/lib/data/staff";
 
-/** 8.1 Screen access for each staff member. */
+/** 8.1 Screen access for each staff member. Only the admin changes projects, so staff can at most view them. */
 
 export const accessModules = [
-  "Approval tracking",
+  "Projects",
   "Client notifications",
   "Timeline warnings",
   "Document checklist",
@@ -24,22 +24,25 @@ function set(...masks: string[]): AccessSet {
 
 export const presets: Record<string, AccessSet> = {
   "View only": set("V---", "V---", "V---", "V---"),
-  "Full access": set("VAED", "VAED", "VAED", "VAED"),
-  "No delete": set("VAE-", "VAE-", "VAE-", "VAE-"),
+  "Full access": set("V---", "VAED", "VAED", "VAED"),
+  "No delete": set("V---", "VAE-", "VAE-", "VAE-"),
   "No access": set("----", "----", "----", "----"),
 };
 
 export const staffAccess: Record<StaffId, AccessSet> = {
   rk: set("V---", "----", "V---", "VAE-"),
-  ap: set("VAE-", "VAE-", "V---", "VAE-"),
+  ap: set("V---", "VAE-", "V---", "VAE-"),
   pj: set("V---", "----", "V---", "VAE-"),
-  sd: set("VAE-", "VAE-", "VAE-", "VAE-"),
+  sd: set("V---", "VAE-", "VAE-", "VAE-"),
   rs: set("V---", "----", "V---", "VA--"),
 };
 
 /** What every staff login can do today, until per-person access is saved in the database. */
 export const currentStaffAccess: [string, AccessAction[]][] = [
-  ...accessModules.map((m): [string, AccessAction[]] => [m, presets["No delete"][m]]),
+  ["Projects and approval tracking", ["View"]],
+  ["Client notifications", ["View", "Add", "Edit"]],
+  ["Document checklist", ["View", "Add", "Edit"]],
+  ["Timeline warnings", ["View"]],
   ["Site visits", ["View", "Add", "Edit"]],
 ];
 

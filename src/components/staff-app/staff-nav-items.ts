@@ -1,4 +1,5 @@
 import {
+  BoardIcon,
   BuildingIcon,
   ChatIcon,
   ChecklistIcon,
@@ -13,7 +14,8 @@ import { needsAttention } from "@/lib/data/warnings";
 /** Staff sections, in the desktop sidebar's order. */
 export const staffNav: NavItem[] = [
   { href: "/app", label: "My work", short: "My work", icon: ListIcon, exact: true, also: ["/app/work"] },
-  { href: "/app/approvals", label: "Approvals", short: "Approvals", icon: BuildingIcon },
+  { href: "/app/task-board", label: "Task board", short: "Board", icon: BoardIcon },
+  { href: "/app/projects", label: "Projects", short: "Projects", icon: BuildingIcon },
   { href: "/app/checklist", label: "Document checklist", short: "Checklist", icon: ChecklistIcon },
   { href: "/app/clients", label: "Clients", short: "Clients", icon: ChatIcon },
   {

@@ -34,13 +34,15 @@ export function ProjectSideCards({ project }: { project: Project }) {
       <SectionCard
         title="Client"
         actions={
-          <EditClientDialog
-            trigger={
-              <button type="button" className={linkClass}>
-                Edit
-              </button>
-            }
-          />
+          admin && (
+            <EditClientDialog
+              trigger={
+                <button type="button" className={linkClass}>
+                  Edit
+                </button>
+              }
+            />
+          )
         }
       >
         <div className="text-[15px] font-semibold">{project.client}</div>

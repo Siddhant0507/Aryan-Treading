@@ -17,9 +17,13 @@ import Link from "next/link";
 export function AuthorityGuideDialog({
   trigger,
   initial = "pcmc",
+  open,
+  onOpenChange,
 }: {
-  trigger: ReactNode;
+  trigger?: ReactNode;
   initial?: AuthorityId;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [tab, setTab] = useState<AuthorityId>(initial);
   const a = authorities.find((x) => x.id === tab)!;
@@ -27,6 +31,8 @@ export function AuthorityGuideDialog({
   return (
     <FormDialog
       trigger={trigger}
+      open={open}
+      onOpenChange={onOpenChange}
       title="Authority guide"
       description="Office, forms, officers, fees and timeline by stage"
       width={920}

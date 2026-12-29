@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { DatePicker } from "@/components/kit/date-picker";
 import {
   CheckRow,
   Field,
@@ -101,7 +102,7 @@ export function AllotWorkDialog({
           <Select id="aw_type" options={workTypes} />
         </Field>
         <Field id="aw_dead" label="Deadline">
-          <Input id="aw_dead" defaultValue="30 Dec 2026" />
+          <DatePicker id="aw_dead" defaultValue="30 Dec 2026" />
         </Field>
         <PriorityPicker name="aw_priority" />
         <div className="hidden sm:block" />

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { DatePicker } from "@/components/kit/date-picker";
 import {
   Field,
   FormGrid,
@@ -50,13 +51,13 @@ export function FeeDialog({ trigger, fee }: { trigger: ReactNode; fee?: Fee }) {
           />
         </Field>
         <Field id="af_due" label="Due date">
-          <Input id="af_due" defaultValue={fee ? fee.due : "05 Jan 2027"} />
+          <DatePicker id="af_due" defaultValue={fee ? fee.due : "05 Jan 2027"} />
         </Field>
         <Field id="af_st" label="Status">
           <Select id="af_st" options={["Pending", "Paid", "Overdue"]} defaultValue={fee?.status} />
         </Field>
         <Field id="af_paid" label="Paid on">
-          <Input id="af_paid" placeholder="DD MMM YYYY" defaultValue={fee?.paidOn} />
+          <DatePicker id="af_paid" defaultValue={fee?.paidOn} />
         </Field>
         <Field id="af_rec" label="Receipt / challan no.">
           <Input id="af_rec" placeholder="e.g. DC-2026-1142" defaultValue={fee?.receipt} />

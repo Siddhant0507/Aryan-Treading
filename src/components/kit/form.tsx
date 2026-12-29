@@ -117,22 +117,26 @@ export function FormGrid({
 export function CheckRow({
   label,
   defaultChecked = true,
+  disabled,
   className,
 }: {
   label: ReactNode;
   defaultChecked?: boolean;
+  disabled?: boolean;
   className?: string;
 }) {
   return (
     <label
       className={cn(
-        "flex min-h-10 cursor-pointer items-center gap-2.5 text-sm",
+        "flex min-h-10 items-center gap-2.5 text-sm",
+        disabled ? "text-ink-muted" : "cursor-pointer",
         className,
       )}
     >
       <input
         type="checkbox"
         defaultChecked={defaultChecked}
+        disabled={disabled}
         className="size-[18px] flex-none accent-navy"
       />
       {label}

@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
 
-import { buttonClass } from "@/components/kit/buttons";
+import { buttonClass, type ButtonVariant } from "@/components/kit/buttons";
 import { DialogClose, FormDialog, type DialogWidth } from "@/components/shared/form-dialog";
 import type { ActionResult } from "@/lib/auth-rules";
 
@@ -12,18 +12,27 @@ export function ActionDialog({
   open: openProp,
   onOpenChange,
   title,
+  description,
   width = 480,
   confirmLabel,
+  confirmVariant = "primary",
+  pendingLabel = "Saving…",
   action,
+  onSuccess,
   children,
 }: {
   trigger?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   title: string;
+  description?: ReactNode;
   width?: DialogWidth;
   confirmLabel: string;
+  confirmVariant?: ButtonVariant;
+  pendingLabel?: string;
   action: (form: FormData) => Promise<ActionResult>;
+  /** Runs instead of showing the success message; close the popup here. */
+  onSuccess?: () => void;
   children: ReactNode;
 }) {
   const formId = useId();
@@ -51,7 +60,10 @@ export function ActionDialog({
       } catch {
         next = { error: "Something went wrong. Please try again." };
       }
-      startTransition(() => setResult(next));
+      startTransition(() => {
+        if (onSuccess && "success" in next) onSuccess();
+        else setResult(next);
+      });
     });
   };
 
@@ -61,6 +73,7 @@ export function ActionDialog({
       open={openProp ?? openState}
       onOpenChange={setOpen}
       title={title}
+      description={description}
       width={width}
       footer={
         done ? (
@@ -70,8 +83,8 @@ export function ActionDialog({
             <DialogClose className={buttonClass("outline")} disabled={pending}>
               Cancel
             </DialogClose>
-            <button type="submit" form={formId} disabled={pending} className={buttonClass("primary")}>
-              {pending ? "Saving…" : confirmLabel}
+            <button type="submit" form={formId} disabled={pending} className={buttonClass(confirmVariant)}>
+              {pending ? pendingLabel : confirmLabel}
             </button>
           </>
         )

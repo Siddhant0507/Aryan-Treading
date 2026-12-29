@@ -21,7 +21,7 @@ export function ProjectScreen({ project, ws }: { project: Project; ws: Workspace
   const reportHref = paths.report(project.id);
   return (
     <PageMain>
-      <Breadcrumb items={[{ label: "Approvals", href: paths.approvals }, { label: project.name }]} />
+      <Breadcrumb items={[{ label: "Projects", href: paths.projects }, { label: project.name }]} />
 
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -73,14 +73,16 @@ export function ProjectScreen({ project, ws }: { project: Project; ws: Workspace
         <SectionCard
           title="Approval track"
           actions={
-            <UpdateStageDialog
-              projectName={project.short}
-              trigger={
-                <button type="button" className={buttonClass("primary", "sm")}>
-                  Update stage
-                </button>
-              }
-            />
+            ws === "admin" && (
+              <UpdateStageDialog
+                projectName={project.short}
+                trigger={
+                  <button type="button" className={buttonClass("primary", "sm")}>
+                    Update stage
+                  </button>
+                }
+              />
+            )
           }
         >
           <div className="mb-[18px]">
@@ -90,7 +92,7 @@ export function ProjectScreen({ project, ws }: { project: Project; ws: Workspace
             </div>
             <Bar value={project.progress} height={8} label="Overall progress" />
           </div>
-          <ApprovalTrack project={project} />
+          <ApprovalTrack project={project} viewOnly={ws === "staff"} />
         </SectionCard>
         <ProjectSideCards project={project} />
       </div>

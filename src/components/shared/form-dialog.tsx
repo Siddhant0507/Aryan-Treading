@@ -41,6 +41,7 @@ export function FormDialog({
   confirmIcon,
   cancelLabel = "Cancel",
   footer,
+  focusFirstField = true,
   open: openProp,
   onOpenChange,
   children,
@@ -50,7 +51,7 @@ export function FormDialog({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   title: string;
-  description?: string;
+  description?: ReactNode;
   width?: DialogWidth;
   confirmLabel?: string;
   confirmFeature?: string;
@@ -59,6 +60,8 @@ export function FormDialog({
   cancelLabel?: string;
   /** Replaces the default Cancel + confirm buttons. */
   footer?: ReactNode;
+  /** Turn off for popups people open to read, so focus starts on the close button. */
+  focusFirstField?: boolean;
   children: ReactNode;
 }) {
   const [openState, setOpenState] = useState(false);
@@ -78,6 +81,7 @@ export function FormDialog({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(20,26,34,0.58)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <DialogPrimitive.Content
           onOpenAutoFocus={(e) => {
+            if (!focusFirstField) return;
             // Start in the first field rather than on the close button.
             const first = (
               e.currentTarget as HTMLElement

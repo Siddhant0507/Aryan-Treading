@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { DatePicker } from "@/components/kit/date-picker";
 import { Field, FormGrid, Input, Select } from "@/components/kit/form";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { authorities, authorityById } from "@/lib/data/authorities";
@@ -53,7 +54,7 @@ export function EditClientDialog({
           <Input id={`ec_ward_${id}`} defaultValue={project.ward} />
         </Field>
         <Field id={`ec_date_${id}`} label="Expected completion">
-          <Input id={`ec_date_${id}`} defaultValue={project.completion} />
+          <DatePicker id={`ec_date_${id}`} defaultValue={project.completion} />
         </Field>
         <Field id={`ec_lang_${id}`} label="Message language">
           <Select id={`ec_lang_${id}`} options={["English", "Marathi", "Hindi"]} />

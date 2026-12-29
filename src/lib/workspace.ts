@@ -1,6 +1,7 @@
 /**
  * Admin and staff share most screens. A workspace says where its pages live
- * and what it may do; staff can view, add and edit but never delete, and have
+ * and what it may do; staff can view projects (only the
+ * admin changes them), view, add and edit elsewhere, never delete, and have
  * no Fees, Feasibility, Staff, Templates or Access control screens.
  */
 
@@ -10,9 +11,9 @@ export function workspacePaths(ws: Workspace) {
   const b = ws === "admin" ? "/admin" : "/app";
   return {
     home: b,
-    approvals: `${b}/approvals`,
-    project: (id: string) => `${b}/approvals/${id}`,
-    report: (id: string) => `${b}/approvals/${id}/report`,
+    projects: `${b}/projects`,
+    project: (id: string) => `${b}/projects/${id}`,
+    report: (id: string) => `${b}/projects/${id}/report`,
     checklist: (id?: string) => (id ? `${b}/checklist?project=${id}` : `${b}/checklist`),
     clients: `${b}/clients`,
     warnings: `${b}/warnings`,

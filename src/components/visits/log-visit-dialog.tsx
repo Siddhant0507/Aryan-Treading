@@ -3,10 +3,10 @@
 import type { ReactNode } from "react";
 
 import { ImageIcon } from "@/components/icons";
+import { DatePicker } from "@/components/kit/date-picker";
 import {
   Field,
   FormGrid,
-  Input,
   InputWithUnit,
   Select,
   Textarea,
@@ -39,7 +39,7 @@ export function LogVisitDialog({ trigger, visit }: { trigger: ReactNode; visit?:
           />
         </Field>
         <Field id="lv_date" label="Visit date">
-          <Input id="lv_date" defaultValue={visit?.date ?? today} />
+          <DatePicker id="lv_date" defaultValue={visit?.date ?? today} />
         </Field>
         <Field id="lv_staff" label="Visited by">
           <Select
@@ -72,7 +72,7 @@ export function LogVisitDialog({ trigger, visit }: { trigger: ReactNode; visit?:
           />
         </Field>
         <Field id="lv_next" label="Next visit date">
-          <Input id="lv_next" placeholder="DD MMM YYYY" defaultValue={visit?.next} />
+          <DatePicker id="lv_next" defaultValue={visit?.next} />
         </Field>
       </FormGrid>
       <ComingSoon feature="Uploading progress photos">

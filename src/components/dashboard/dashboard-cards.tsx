@@ -20,7 +20,7 @@ export function DashboardStats() {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
       <StatCard
-        href="/admin/approvals"
+        href="/admin/projects"
         leading={<Ring value={33} tone="success" />}
         label="Projects"
         value={projects.length}
@@ -62,7 +62,7 @@ export function PipelineCard() {
       actions={
         <>
           <span className="text-[13px] text-ink-muted">{counts}</span>
-          <Link href="/admin/approvals" className={linkClass}>
+          <Link href="/admin/projects" className={linkClass}>
             All projects
           </Link>
         </>
@@ -73,7 +73,7 @@ export function PipelineCard() {
         return (
           <Link
             key={p.id}
-            href={`/admin/approvals/${p.id}`}
+            href={`/admin/projects/${p.id}`}
             className="block border-b border-line-soft py-3.5 text-ink no-underline last:border-b-0 hover:text-ink"
           >
             <div className="mb-2 flex items-center justify-between gap-3">
