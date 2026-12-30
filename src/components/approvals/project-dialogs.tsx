@@ -194,7 +194,7 @@ export function DeleteProjectDialog({
       <input type="hidden" name="project_id" value={p.id} />
       <p className="m-0 text-sm leading-[1.55] text-ink-body">
         This removes the project with its client and site details, its stage history, its
-        tasks on the board and its fees. This can&apos;t be undone.
+        tasks on the board, its fees and its site visits with their photos. This can&apos;t be undone.
       </p>
       <Note>
         Only finished or paused? Use{" "}

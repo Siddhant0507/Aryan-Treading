@@ -36,6 +36,7 @@ export const adminNav: NavItem[] = [
   { href: "/admin/clients", label: "Clients", short: "Clients", icon: ChatIcon },
   { href: "/admin/staff", label: "Staff and work", short: "Staff", icon: TeamIcon },
   { href: "/admin/fees", label: "Fees", short: "Fees", icon: RupeeIcon },
+  { href: "/admin/site-visits", label: "Site visits", short: "Visits", icon: PinIcon },
   { href: "/admin/checklist", label: "Document checklist", short: "Checklist", icon: ChecklistIcon },
   {
     href: "/admin/warnings",
@@ -44,7 +45,6 @@ export const adminNav: NavItem[] = [
     icon: WarningIcon,
     badge: needsAttention.length,
   },
-  { href: "/admin/site-visits", label: "Site visits", short: "Visits", icon: PinIcon },
   { href: "/admin/feasibility", label: "Feasibility", short: "Feasibility", icon: CalculatorIcon },
   {
     href: "/admin/whatsapp-templates",

@@ -16,6 +16,7 @@ import {
 } from "@/lib/project-options";
 import { getProjectLeads, needsDatabaseUpdate } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
+import { removePhotos } from "@/lib/visit-photos";
 
 const notAdmin = { error: "Only the admin can change projects. Sign in again." };
 const gone = { error: "This project no longer exists. Refresh the page." };
@@ -259,6 +260,14 @@ export async function deleteProject(form: FormData): Promise<ActionResult> {
     return { error: "The name doesn't match. Type the project name exactly as shown." };
   }
 
+  // The database deletes the visits with the project, but not their photo files.
+  // No visits table yet means no photos.
+  const { data: visits } = await session.supabase
+    .from("site_visits")
+    .select("photos")
+    .eq("project_id", id)
+    .overrideTypes<{ photos: string[] }[], { merge: false }>();
+
   const { data, error } = await session.supabase
     .from("projects")
     .delete()
@@ -266,6 +275,7 @@ export async function deleteProject(form: FormData): Promise<ActionResult> {
     .select("id");
   if (error) return failed("deleteProject", error, "Could not delete the project. Please try again.");
   if (data.length === 0) return gone;
+  await removePhotos(visits?.flatMap((v) => v.photos) ?? []);
   return { success: `${project.name} has been deleted.` };
 }
 

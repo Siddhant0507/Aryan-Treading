@@ -10,7 +10,7 @@ export default function StaffVisitsPage() {
   return (
     <>
       <StaffTopBar title="Site visits" />
-      <VisitsScreen />
+      <VisitsScreen ws="staff" />
     </>
   );
 }

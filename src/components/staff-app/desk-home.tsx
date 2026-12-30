@@ -14,7 +14,6 @@ import { Bar } from "@/components/kit/progress";
 import { UserText } from "@/components/shared/current-user";
 import { TodayText } from "@/components/shared/today";
 import { StaffWorkDialog } from "@/components/staff-app/staff-work-dialog";
-import { LogVisitDialog } from "@/components/visits/log-visit-dialog";
 import { docsToCollect, myProjectIds, myWork } from "@/lib/data/my-work";
 import { projectById } from "@/lib/data/projects";
 import { admin } from "@/lib/data/staff";
@@ -60,14 +59,10 @@ export function DeskHome() {
             {overdue} works are overdue and {today} is due today.
           </p>
         </div>
-        <LogVisitDialog
-          trigger={
-            <button type="button" className={buttonClass("gold", "md", "relative")}>
-              <PlusIcon size={16} />
-              Log site visit
-            </button>
-          }
-        />
+        <Link href="/app/log-visit" className={buttonClass("gold", "md", "relative")}>
+          <PlusIcon size={16} />
+          Log site visit
+        </Link>
       </section>
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
