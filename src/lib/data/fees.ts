@@ -38,6 +38,9 @@ export const feeTotals = {
   pendingEntries: 5,
 };
 
+/** The type whose name is typed in. */
+export const otherFee = "Other";
+
 export const feeTypes = [
   "Development charges",
   "Scrutiny fee",
@@ -47,7 +50,7 @@ export const feeTypes = [
   "Fire NOC fee",
   "Labour cess",
   "OC fee",
-  "Other",
+  otherFee,
 ];
 
 export const feeStatusTone = {

@@ -31,11 +31,12 @@ export type NavItem = {
 /** Admin sections, in the sidebar's order. */
 export const adminNav: NavItem[] = [
   { href: "/admin", label: "Dashboard", short: "Home", icon: DashboardIcon, exact: true },
-  { href: "/admin/projects", label: "Projects", short: "Projects", icon: BuildingIcon },
-  { href: "/admin/checklist", label: "Document checklist", short: "Checklist", icon: ChecklistIcon },
-  { href: "/admin/clients", label: "Clients", short: "Clients", icon: ChatIcon },
   { href: "/admin/task-board", label: "Task board", short: "Board", icon: BoardIcon },
+  { href: "/admin/projects", label: "Projects", short: "Projects", icon: BuildingIcon },
+  { href: "/admin/clients", label: "Clients", short: "Clients", icon: ChatIcon },
   { href: "/admin/staff", label: "Staff and work", short: "Staff", icon: TeamIcon },
+  { href: "/admin/fees", label: "Fees", short: "Fees", icon: RupeeIcon },
+  { href: "/admin/checklist", label: "Document checklist", short: "Checklist", icon: ChecklistIcon },
   {
     href: "/admin/warnings",
     label: "Timeline warnings",
@@ -43,7 +44,6 @@ export const adminNav: NavItem[] = [
     icon: WarningIcon,
     badge: needsAttention.length,
   },
-  { href: "/admin/fees", label: "Fees", short: "Fees", icon: RupeeIcon },
   { href: "/admin/site-visits", label: "Site visits", short: "Visits", icon: PinIcon },
   { href: "/admin/feasibility", label: "Feasibility", short: "Feasibility", icon: CalculatorIcon },
   {

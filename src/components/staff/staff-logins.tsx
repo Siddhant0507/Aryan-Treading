@@ -29,6 +29,7 @@ async function LoginList() {
     .from("profiles")
     .select("id, full_name, email, designation")
     .eq("role", "staff")
+    .not("is_active", "is", false)
     .order("created_at");
 
   if (error) {

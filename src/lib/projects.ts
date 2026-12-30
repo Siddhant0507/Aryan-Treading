@@ -21,6 +21,8 @@ export type SavedProject = {
   id: string;
   name: string;
   authority: AuthorityId;
+  /** Null until supabase/clients.sql has been run. */
+  clientId: string | null;
   client: string;
   clientPhone: string | null;
   clientEmail: string | null;
@@ -94,6 +96,7 @@ type Row = {
   id: string;
   name: string;
   authority: AuthorityId;
+  client_id?: string | null;
   client_name: string;
   client_phone: string | null;
   client_email: string | null;
@@ -128,6 +131,7 @@ function toProject(r: Row, staff: Awaited<ReturnType<typeof getStaff>>): SavedPr
     id: r.id,
     name: r.name,
     authority: r.authority,
+    clientId: r.client_id ?? null,
     client: r.client_name,
     clientPhone: r.client_phone,
     clientEmail: r.client_email,

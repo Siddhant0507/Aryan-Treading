@@ -4,46 +4,75 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { AuthorityTag } from "@/components/approvals/stage-pills";
-import { FeeDialog } from "@/components/fees/add-fee-dialog";
-import { EditIcon, PrintIcon, TrashIcon } from "@/components/icons";
-import { Pill } from "@/components/kit/badges";
+import {
+  DeleteFeeDialog,
+  SavedFeeDialog,
+  type FeeProjects,
+} from "@/components/fees/saved-fee-dialogs";
+import { EditIcon, RupeeIcon, TrashIcon } from "@/components/icons";
+import { IconTile, Pill } from "@/components/kit/badges";
 import { buttonClass, chipClass, iconButtonClass } from "@/components/kit/buttons";
+import { Card } from "@/components/kit/card";
 import { tdClass, thClass, TableScroll } from "@/components/kit/page";
-import { FormDialog } from "@/components/shared/form-dialog";
-import { feeStatusTone, fees, type Fee, type FeeStatus } from "@/lib/data/fees";
-import { projectById } from "@/lib/data/projects";
+import { feeStatusTone, type FeeStatus } from "@/lib/data/fees";
+import type { SavedFee } from "@/lib/fees";
+import { formatRupees } from "@/lib/money";
 
 type Filter = "All" | FeeStatus;
 const filters: Filter[] = ["All", "Pending", "Overdue", "Paid"];
 const outlined = "border border-line bg-white";
 
-function feeText(projectName: string, list: Fee[]) {
-  const rows = list.map(
-    (f) =>
-      `${f.name}: ${f.amount} · ${f.status}${f.receipt ? ` · ${f.receipt}` : ""}${f.status === "Paid" ? "" : ` · due ${f.due}`}`,
+function feeText(projectName: string, list: SavedFee[]) {
+  const rows = list.map((f) =>
+    [
+      `${f.name}: ${formatRupees(f.amount)}`,
+      f.status,
+      f.receipt,
+      f.paidOn ? `paid ${f.paidOn}` : `due ${f.due}`,
+    ]
+      .filter(Boolean)
+      .join(" · "),
   );
   return `${projectName} · fees\n\n${rows.join("\n")}`;
 }
 
-function ExportButton({ projectName, list }: { projectName: string; list: Fee[] }) {
-  const [copied, setCopied] = useState(false);
+function ExportButton({ projectName, list }: { projectName: string; list: SavedFee[] }) {
+  const text = feeText(projectName, list);
+  const [copied, setCopied] = useState<string | null>(null);
   return (
     <button
       type="button"
       className={buttonClass("outline", "sm")}
-      onClick={() =>
-        void navigator.clipboard?.writeText(feeText(projectName, list)).then(() => setCopied(true))
-      }
+      onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(text))}
     >
-      {copied ? "Copied" : "Export text"}
+      {copied === text ? "Copied" : "Copy as text"}
     </button>
   );
 }
 
 /** 9.1 Status filter and one fee table per project. */
-export function FeesBoard() {
+export function FeesBoard({ fees, projects }: { fees: SavedFee[]; projects: FeeProjects }) {
   const [filter, setFilter] = useState<Filter>("All");
-  const projectIds = [...new Set(fees.map((f) => f.projectId))];
+
+  if (fees.length === 0) {
+    return (
+      <Card className="flex flex-col items-center gap-2 px-5 py-16 text-center sm:py-16">
+        <IconTile className="mb-1 size-12">
+          <RupeeIcon size={24} />
+        </IconTile>
+        <h2 className="m-0 text-[21px]">No fees yet</h2>
+        <p className="m-0 text-sm text-ink-muted">
+          Use Add fee to record a government fee or challan for a project.
+        </p>
+      </Card>
+    );
+  }
+
+  const matching = (f: Filter) => fees.filter((x) => f === "All" || x.status === f);
+  const shown = matching(filter);
+  const shownProjects = [...new Map(shown.map((f) => [f.project.id, f.project])).values()].sort(
+    (a, b) => a.name.localeCompare(b.name),
+  );
 
   return (
     <>
@@ -56,25 +85,32 @@ export function FeesBoard() {
             onClick={() => setFilter(f)}
             className={chipClass(filter === f)}
           >
-            {f}
+            {f} {matching(f).length}
           </button>
         ))}
       </div>
 
-      {projectIds.map((pid) => {
-        const p = projectById(pid)!;
-        const list = fees.filter((f) => f.projectId === pid && (filter === "All" || f.status === filter));
-        if (list.length === 0) return null;
+      {shown.length === 0 && (
+        <p className="m-0 py-10 text-center text-sm text-ink-muted">
+          No {filter.toLowerCase()} fees.
+        </p>
+      )}
+
+      {shownProjects.map((p) => {
+        const list = shown.filter((f) => f.project.id === p.id);
         return (
-          <section key={pid} className="rounded-xl border border-line bg-white p-4 sm:p-6">
+          <section key={p.id} className="rounded-xl border border-line bg-white p-4 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="m-0 text-[21px]">{p.name}</h2>
+              <h2 className="m-0 min-w-0 text-[21px] break-words">
+                <Link
+                  href={`/admin/projects/${p.id}`}
+                  className="text-ink no-underline hover:text-ink hover:underline"
+                >
+                  {p.name}
+                </Link>
+              </h2>
               <div className="flex flex-wrap items-center gap-2.5">
                 <AuthorityTag id={p.authority} />
-                <Link href={`/admin/projects/${p.id}/report`} className={buttonClass("outline", "sm")}>
-                  <PrintIcon size={15} />
-                  PDF
-                </Link>
                 <ExportButton projectName={p.name} list={list} />
               </div>
             </div>
@@ -97,25 +133,36 @@ export function FeesBoard() {
                     <tr key={f.id}>
                       <td className={tdClass}>
                         <b>{f.name}</b>
+                        {f.note && (
+                          <div className="max-w-[280px] text-[12.5px] break-words whitespace-pre-line text-ink-muted">
+                            {f.note}
+                          </div>
+                        )}
                       </td>
-                      <td className={tdClass}>{f.amount}</td>
+                      <td className={tdClass}>{formatRupees(f.amount)}</td>
                       <td className={tdClass}>{f.due}</td>
-                      <td className={tdClass}>{f.paidOn ?? "—"}</td>
-                      <td className={tdClass}>{f.receipt ?? "—"}</td>
+                      <td className={tdClass}>{f.paidOn ?? "–"}</td>
+                      <td className={tdClass}>{f.receipt ?? "–"}</td>
                       <td className={tdClass}>
                         <Pill tone={feeStatusTone[f.status]}>{f.status}</Pill>
                       </td>
                       <td className={tdClass}>
                         <div className="flex gap-1.5">
-                          <FeeDialog
+                          <SavedFeeDialog
                             fee={f}
+                            projects={projects}
                             trigger={
-                              <button type="button" aria-label={`Edit ${f.name}`} className={iconButtonClass(outlined)}>
+                              <button
+                                type="button"
+                                aria-label={`Edit ${f.name}`}
+                                className={iconButtonClass(outlined)}
+                              >
                                 <EditIcon size={16} />
                               </button>
                             }
                           />
-                          <FormDialog
+                          <DeleteFeeDialog
+                            fee={f}
                             trigger={
                               <button
                                 type="button"
@@ -125,16 +172,7 @@ export function FeesBoard() {
                                 <TrashIcon size={16} />
                               </button>
                             }
-                            title="Delete this fee?"
-                            width={480}
-                            confirmLabel="Delete fee"
-                            confirmFeature="Deleting fees"
-                            confirmVariant="danger"
-                          >
-                            <p className="m-0 text-sm leading-[1.55] text-ink-body">
-                              {f.name} ({f.amount}) will be removed from {p.name}.
-                            </p>
-                          </FormDialog>
+                          />
                         </div>
                       </td>
                     </tr>

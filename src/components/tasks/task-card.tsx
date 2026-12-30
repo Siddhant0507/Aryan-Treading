@@ -3,16 +3,14 @@ import { CheckIcon, CommentIcon } from "@/components/icons";
 import { Avatar, Pill } from "@/components/kit/badges";
 import { toneFill, toneText } from "@/components/kit/tone";
 import { authorityById } from "@/lib/data/authorities";
-import { projectById } from "@/lib/data/projects";
-import { staffById } from "@/lib/data/staff";
 import { taskDue, type BoardTask } from "@/lib/data/tasks";
 import { priorityTone } from "@/lib/data/work";
+import { initials } from "@/lib/initials";
 import { cn } from "@/lib/utils";
 
 /** What a board card shows. The board wraps it in a button and makes it draggable. */
 export function TaskCardFace({ task: t, className }: { task: BoardTask; className?: string }) {
-  const project = projectById(t.projectId)!;
-  const member = staffById(t.who);
+  const { project, who: member } = t;
   const due = taskDue(t);
   return (
     <span
@@ -36,8 +34,8 @@ export function TaskCardFace({ task: t, className }: { task: BoardTask; classNam
         <Pill tone={priorityTone[t.priority]}>{t.priority}</Pill>
       </span>
       <span className="mt-3 flex items-center gap-2.5 border-t border-line-soft pt-2.5 text-xs text-ink-muted">
-        <Avatar initials={member.initials} tone={member.tone} size={28} />
-        <span className="sr-only">{member.name}, </span>
+        {member && <Avatar initials={initials(member.name)} tone="info" size={28} />}
+        <span className="sr-only">{member?.name ?? "Not allotted"}, </span>
         <span
           className={cn("text-[12.5px] font-semibold", due.tone !== "muted" && toneText[due.tone])}
         >
@@ -50,7 +48,7 @@ export function TaskCardFace({ task: t, className }: { task: BoardTask; classNam
         </span>
         <span className="inline-flex items-center gap-1">
           <CommentIcon size={14} />
-          {t.comments.length}
+          {t.comments?.length ?? 0}
           <span className="sr-only"> comments</span>
         </span>
       </span>

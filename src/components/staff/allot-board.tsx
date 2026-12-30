@@ -1,165 +1,227 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
-import { EditIcon, TrashIcon, WhatsAppIcon } from "@/components/icons";
+import { deleteTask } from "@/app/task-actions";
+import { EditIcon, TrashIcon } from "@/components/icons";
 import { Avatar, Pill } from "@/components/kit/badges";
-import { buttonClass, iconButtonClass } from "@/components/kit/buttons";
+import { iconButtonClass } from "@/components/kit/buttons";
 import { Card } from "@/components/kit/card";
-import { inputClass, Select } from "@/components/kit/form";
-import { toneFill } from "@/components/kit/tone";
-import { ComingSoon } from "@/components/shared/coming-soon";
-import { AllotWorkDialog } from "@/components/staff/allot-work-dialog";
-import { StaffReminderDialog } from "@/components/staff/staff-dialogs";
-import { projectById, projects } from "@/lib/data/projects";
-import { staff, staffById } from "@/lib/data/staff";
-import { priorityTone, work, workStatuses, type WorkItem, type WorkStatus } from "@/lib/data/work";
+import { Dropdown } from "@/components/kit/dropdown";
+import { Bar } from "@/components/kit/progress";
+import { toneText } from "@/components/kit/tone";
+import { ActionDialog } from "@/components/shared/action-dialog";
+import { useBoardOptions } from "@/components/tasks/board-options";
+import { TaskDialog } from "@/components/tasks/task-dialog";
+import { useTasks } from "@/components/tasks/use-tasks";
+import { boardColumns, taskDue, type BoardColumn, type BoardTask } from "@/lib/data/tasks";
+import { priorityTone } from "@/lib/data/work";
+import { initials } from "@/lib/initials";
 import { cn } from "@/lib/utils";
 
-const whenClass = {
-  warn: "font-semibold text-warn",
-  danger: "font-semibold text-danger",
-  success: "font-semibold text-success",
-  muted: "text-ink-muted",
-};
-const outlined = "border border-line bg-white";
+/** Filter value for "All staff", "All projects" and "All statuses". */
+const all = "all";
+/** Group of tasks whose staff account is gone. */
+const nobody = "nobody";
 
-function WorkRow({ w, onStatus }: { w: WorkItem; onStatus: (s: WorkStatus) => void }) {
+const outlined = "border border-line bg-white";
+const statusOptions = boardColumns.map((c) => ({ value: c, label: c }));
+const groupOf = (t: BoardTask) => t.who?.id ?? nobody;
+
+function WorkRow({
+  task: t,
+  onMove,
+  onEdit,
+}: {
+  task: BoardTask;
+  onMove: (column: BoardColumn) => void;
+  onEdit: () => void;
+}) {
+  const due = taskDue(t);
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_36px_36px] items-center gap-3 border-t border-line-soft py-3 md:grid-cols-[minmax(0,1fr)_150px_140px_36px_36px]">
-      <div className="col-span-3 md:col-span-1">
+    <div className="grid grid-cols-[minmax(0,1fr)_36px_36px] items-center gap-3 border-t border-line-soft py-3 md:grid-cols-[minmax(0,1fr)_150px_150px_36px_36px]">
+      <div className="col-span-3 min-w-0 md:col-span-1">
         <div className="flex flex-wrap items-center gap-2">
-          <b className="text-sm">{w.title}</b>
-          <Pill tone={priorityTone[w.priority]}>{w.priority}</Pill>
+          <b className={cn("text-sm break-words", t.column === "Done" && "text-ink-muted line-through")}>
+            {t.title}
+          </b>
+          <Pill tone={priorityTone[t.priority]}>{t.priority}</Pill>
         </div>
-        <div className="mt-0.5 text-[12.5px] text-ink-muted">{w.detail}</div>
+        <div className="mt-0.5 text-[12.5px] break-words text-ink-muted">
+          {[t.project.name, t.topic].filter(Boolean).join(" · ")}
+        </div>
       </div>
-      <div className="text-[13px]">
-        <div>Deadline {w.deadline}</div>
-        <div className={whenClass[w.whenTone]}>{w.when}</div>
+      <div className="col-span-3 text-[13px] md:col-span-1">
+        <div>Deadline {t.deadline}</div>
+        <div className={due.tone === "muted" ? "text-ink-muted" : cn("font-semibold", toneText[due.tone])}>
+          {due.text}
+        </div>
       </div>
-      <select
-        aria-label={`Status of ${w.title}`}
-        value={w.status}
-        onChange={(e) => onStatus(e.target.value as WorkStatus)}
-        className={cn(inputClass, "col-span-3 h-9 text-[13px] md:col-span-1")}
+      <Dropdown
+        aria-label={`Status of ${t.title}`}
+        className="h-9 text-[13px]"
+        options={statusOptions}
+        value={t.column}
+        onChange={(column) => onMove(column as BoardColumn)}
+      />
+      <button
+        type="button"
+        aria-label={`Edit ${t.title}`}
+        onClick={onEdit}
+        className={iconButtonClass(outlined)}
       >
-        {workStatuses.map((s) => (
-          <option key={s}>{s}</option>
-        ))}
-      </select>
-      <AllotWorkDialog
-        staffName={staffById(w.who).name}
+        <EditIcon size={16} />
+      </button>
+      <ActionDialog
         trigger={
-          <button type="button" aria-label={`Edit ${w.title}`} className={iconButtonClass(outlined)}>
-            <EditIcon size={16} />
+          <button
+            type="button"
+            aria-label={`Delete ${t.title}`}
+            className={iconButtonClass(`${outlined} text-danger hover:text-danger`)}
+          >
+            <TrashIcon size={16} />
           </button>
         }
-      />
-      <ComingSoon feature="Deleting work">
-        <button
-          type="button"
-          aria-label={`Delete ${w.title}`}
-          className={iconButtonClass(`${outlined} text-danger hover:text-danger`)}
-        >
-          <TrashIcon size={16} />
-        </button>
-      </ComingSoon>
+        title="Delete this task?"
+        width={480}
+        confirmLabel="Delete task"
+        confirmVariant="danger"
+        pendingLabel="Deleting…"
+        action={() => deleteTask(t.id)}
+      >
+        <p className="m-0 text-sm leading-[1.55] text-ink-body">
+          &quot;{t.title}&quot; and its comments will be removed from the board. This can&apos;t be
+          undone.
+        </p>
+      </ActionDialog>
     </div>
   );
 }
 
-/** 6.2 Allotted work, one card per staff member, with filters. */
+/** 6.2 The board's tasks, one card per staff member, with filters. */
 export function AllotBoard() {
-  const [items, setItems] = useState(work);
-  const [who, setWho] = useState("All staff");
-  const [proj, setProj] = useState("All projects");
-  const [status, setStatus] = useState("All statuses");
-
-  const shown = items.filter(
-    (w) =>
-      (who === "All staff" || staffById(w.who).name === who) &&
-      (proj === "All projects" || projectById(w.projectId)!.name === proj) &&
-      (status === "All statuses" || w.status === status),
+  return (
+    <Suspense fallback={<p className="m-0 text-sm text-ink-muted">Loading work…</p>}>
+      <WorkByStaff />
+    </Suspense>
   );
-  const people = staff.filter((s) => shown.some((w) => w.who === s.id));
-  people.sort((a, b) => items.findIndex((w) => w.who === a.id) - items.findIndex((w) => w.who === b.id));
+}
+
+function WorkByStaff() {
+  const options = useBoardOptions();
+  const staff = options.staff ?? [];
+  const projects = options.projects ?? [];
+  const { tasks, move, moveError, loadError } = useTasks();
+  const [who, setWho] = useState(all);
+  const [proj, setProj] = useState(all);
+  const [status, setStatus] = useState(all);
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const shown = tasks.filter(
+    (t) =>
+      (who === all || t.who?.id === who) &&
+      (proj === all || t.project.id === proj) &&
+      (status === all || t.column === status),
+  );
+  const people = [...new Map(shown.map((t) => [groupOf(t), t.who?.name ?? "Not allotted"]))].sort(
+    ([, a], [, b]) => a.localeCompare(b),
+  );
+  const open = tasks.find((t) => t.id === openId);
+  const notLoaded = [!options.staff && "staff", !options.projects && "projects"].filter(Boolean);
+  const messages = [
+    loadError,
+    moveError,
+    notLoaded.length > 0 &&
+      `Could not load ${notLoaded.join(" and ")}. Refresh the page to try again.`,
+  ];
 
   return (
     <>
+      {messages.map(
+        (message) =>
+          message && (
+            <p key={message} role="alert" className="m-0 text-sm font-medium text-danger">
+              {message}
+            </p>
+          ),
+      )}
       <div className="flex flex-wrap gap-3">
-        <Select
+        <Dropdown
           aria-label="Staff"
           className="w-full sm:w-56"
-          options={["All staff", ...staff.map((s) => s.name)]}
+          options={[
+            { value: all, label: "All staff" },
+            ...staff.map((s) => ({ value: s.id, label: s.name })),
+          ]}
           value={who}
-          onChange={(e) => setWho(e.target.value)}
+          onChange={setWho}
         />
-        <Select
+        <Dropdown
           aria-label="Project"
           className="w-full sm:w-64"
-          options={["All projects", ...projects.map((p) => p.name)]}
+          options={[
+            { value: all, label: "All projects" },
+            ...projects.map((p) => ({ value: p.id, label: p.name })),
+          ]}
           value={proj}
-          onChange={(e) => setProj(e.target.value)}
+          onChange={setProj}
         />
-        <Select
+        <Dropdown
           aria-label="Status"
           className="w-full sm:w-48"
-          options={["All statuses", ...workStatuses]}
+          options={[{ value: all, label: "All statuses" }, ...statusOptions]}
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={setStatus}
         />
       </div>
 
-      {people.length === 0 && (
-        <Card>
-          <p className="m-0 text-sm text-ink-muted">No work matches these filters.</p>
+      {people.length === 0 && !loadError && (
+        <Card className="px-5 py-16 text-center text-sm text-ink-muted sm:py-16">
+          {tasks.length === 0
+            ? "No work allotted yet. Use Allot work to give someone a task."
+            : "No work matches these filters."}
         </Card>
       )}
 
-      {people.map((m) => {
-        const all = items.filter((w) => w.who === m.id);
-        const done = all.filter((w) => w.status === "Done").length;
+      {people.map(([id, name]) => {
+        const theirs = tasks.filter((t) => groupOf(t) === id);
+        const done = theirs.filter((t) => t.column === "Done").length;
+        const designation = staff.find((s) => s.id === id)?.designation;
+        const rows = shown.filter((t) => groupOf(t) === id);
         return (
-          <Card key={m.id} className="p-4 sm:px-5 sm:py-4">
-            <div className="mb-1.5 flex flex-wrap items-center gap-3">
-              <Avatar initials={m.initials} tone={m.tone} size={36} />
-              <div className="min-w-0 flex-1">
-                <b>{m.name}</b> <span className="text-[13px] text-ink-muted">· {m.role}</span>
+          <Card key={id} className="p-4 sm:px-5 sm:py-4">
+            <div className="mb-3 flex flex-wrap items-center gap-3">
+              <Avatar initials={initials(name)} tone="info" size={36} />
+              <div className="min-w-0 flex-1 break-words">
+                <b>{name}</b>
+                {designation && <span className="text-[13px] text-ink-muted"> · {designation}</span>}
               </div>
               <span className="text-[13px] text-ink-muted">
-                {done} of {all.length} done
+                {done} of {theirs.length} done
               </span>
-              <div className="h-1.5 w-[140px] rounded-full bg-track">
-                <div
-                  className="h-1.5 rounded-full"
-                  style={{ width: `${(done / all.length) * 100}%`, background: toneFill[m.tone] }}
-                />
+              <div className="w-[140px]">
+                <Bar value={(done / theirs.length) * 100} tone="info" label={`${name}: work done`} />
               </div>
-              <StaffReminderDialog
-                member={m}
-                trigger={
-                  <button type="button" className={buttonClass("whatsapp", "sm")}>
-                    <WhatsAppIcon size={16} />
-                    WhatsApp reminder
-                  </button>
-                }
-              />
             </div>
-            {shown
-              .filter((w) => w.who === m.id)
-              .map((w) => (
-                <WorkRow
-                  key={w.id}
-                  w={w}
-                  onStatus={(s) =>
-                    setItems((xs) => xs.map((x) => (x.id === w.id ? { ...x, status: s } : x)))
-                  }
-                />
-              ))}
+            {/* Earliest deadline first, finished work last. */}
+            {[
+              ...rows.filter((t) => t.column !== "Done"),
+              ...rows.filter((t) => t.column === "Done"),
+            ].map((t) => (
+              <WorkRow
+                key={t.id}
+                task={t}
+                onMove={(column) => move(t.id, column)}
+                onEdit={() => setOpenId(t.id)}
+              />
+            ))}
           </Card>
         );
       })}
+
+      {open && (
+        <TaskDialog key={open.id} task={open} readOnly={false} onClose={() => setOpenId(null)} />
+      )}
     </>
   );
 }

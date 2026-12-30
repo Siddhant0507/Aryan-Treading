@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -14,23 +14,21 @@ import {
 
 import { PlusIcon } from "@/components/icons";
 import { Avatar } from "@/components/kit/badges";
-import { Select } from "@/components/kit/form";
+import { Dropdown } from "@/components/kit/dropdown";
+import { useCurrentUser } from "@/components/shared/current-user";
 import { useWorkspace } from "@/components/shared/workspace";
+import { useBoardOptions } from "@/components/tasks/board-options";
 import { NewTaskDialog } from "@/components/tasks/new-task-dialog";
 import { TaskCardFace } from "@/components/tasks/task-card";
 import { TaskDialog } from "@/components/tasks/task-dialog";
-import { authorities, authorityById } from "@/lib/data/authorities";
-import { projectById, projects } from "@/lib/data/projects";
-import { staff, staffById } from "@/lib/data/staff";
-import {
-  boardColumns,
-  boardTasks,
-  isMyTask,
-  isOverdue,
-  type BoardColumn,
-  type BoardTask,
-} from "@/lib/data/tasks";
+import { useTasks } from "@/components/tasks/use-tasks";
+import { authorities } from "@/lib/data/authorities";
+import { boardColumns, isOverdue, type BoardColumn, type BoardTask } from "@/lib/data/tasks";
+import { initials } from "@/lib/initials";
 import { cn } from "@/lib/utils";
+
+/** Filter value for "All staff", "All projects" and "All authorities". */
+const all = "all";
 
 const dotClass: Record<BoardColumn, string> = {
   "To do": "bg-ink-faint",
@@ -99,6 +97,9 @@ function Column({
       {tasks.map((t) => (
         <BoardCard key={t.id} task={t} locked={lockedFor(t)} onOpen={() => onOpen(t.id)} />
       ))}
+      {tasks.length === 0 && (
+        <p className="m-0 py-4 text-center text-[13px] text-ink-muted">No tasks</p>
+      )}
       {name !== "Done" && (
         <NewTaskDialog
           column={name}
@@ -119,12 +120,25 @@ function Column({
 
 /** 6.5 / 9.3 The shared board: filters and three columns of cards. */
 export function TaskBoard() {
+  return (
+    <Suspense fallback={<p className="m-0 text-sm text-ink-muted">Loading the board…</p>}>
+      <Board />
+    </Suspense>
+  );
+}
+
+function Board() {
   const { admin } = useWorkspace();
-  const [tasks, setTasks] = useState(boardTasks);
-  const [who, setWho] = useState("All staff");
+  const { id: myId } = useCurrentUser();
+  const options = useBoardOptions();
+  const staff = options.staff ?? [];
+  const projects = options.projects ?? [];
+  const notLoaded = [!options.staff && "staff", !options.projects && "projects"].filter(Boolean);
+  const { tasks, move, moveError, loadError } = useTasks();
+  const [who, setWho] = useState(all);
   const [onlyMine, setOnlyMine] = useState(false);
-  const [proj, setProj] = useState("All projects");
-  const [authority, setAuthority] = useState("All authorities");
+  const [proj, setProj] = useState(all);
+  const [authority, setAuthority] = useState(all);
   const [openId, setOpenId] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
 
@@ -134,58 +148,69 @@ export function TaskBoard() {
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
   );
 
-  const move = (id: string, column: BoardColumn) =>
-    setTasks((ts) => {
-      const task = ts.find((t) => t.id === id);
-      if (!task || task.column === column) return ts;
-      return [...ts.filter((t) => t.id !== id), { ...task, column }];
-    });
-
-  const shown = tasks.filter((t) => {
-    const p = projectById(t.projectId)!;
-    return (
-      (who === "All staff" || staffById(t.who).name === who) &&
+  /** Staff can change only their own cards. */
+  const isMyTask = (t: BoardTask) => t.who?.id === myId;
+  const shown = tasks.filter(
+    (t) =>
+      (who === all || t.who?.id === who) &&
       (!onlyMine || isMyTask(t)) &&
-      (proj === "All projects" || p.name === proj) &&
-      (authority === "All authorities" || authorityById(p.authority).label === authority)
-    );
-  });
+      (proj === all || t.project.id === proj) &&
+      (authority === all || t.project.authority === authority),
+  );
   const lockedFor = (t: BoardTask) => !admin && !isMyTask(t);
   const open = tasks.find((t) => t.id === openId);
   const dragged = tasks.find((t) => t.id === dragId);
 
   return (
     <>
+      {notLoaded.length > 0 && (
+        <p role="alert" className="m-0 text-sm text-danger">
+          Could not load {notLoaded.join(" and ")}. Refresh the page to try again.
+        </p>
+      )}
+      {[loadError, moveError].map(
+        (message) =>
+          message && (
+            <p key={message} role="alert" className="m-0 text-sm font-medium text-danger">
+              {message}
+            </p>
+          ),
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {admin ? (
           <>
-            <div role="group" aria-label="Filter by staff" className="flex pl-1.5">
-              {staff.map((s) => {
-                const on = who === s.name;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    title={s.name}
-                    aria-label={s.name}
-                    aria-pressed={on}
-                    onClick={() => setWho(on ? "All staff" : s.name)}
-                    className={cn(
-                      "-ml-1.5 inline-flex rounded-full border-2 border-page outline-none hover:z-10 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-brand/50",
-                      on && "z-10 border-brand",
-                    )}
-                  >
-                    <Avatar initials={s.initials} tone={s.tone} />
-                  </button>
-                );
-              })}
-            </div>
-            <Select
+            {staff.length > 0 && (
+              <div role="group" aria-label="Filter by staff" className="flex pl-1.5">
+                {staff.map((s) => {
+                  const on = who === s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      title={s.name}
+                      aria-label={s.name}
+                      aria-pressed={on}
+                      onClick={() => setWho(on ? all : s.id)}
+                      className={cn(
+                        "-ml-1.5 inline-flex rounded-full border-2 border-page outline-none hover:z-10 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-brand/50",
+                        on && "z-10 border-brand",
+                      )}
+                    >
+                      <Avatar initials={initials(s.name)} tone="info" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <Dropdown
               aria-label="Staff"
               className="h-10 w-full sm:w-[180px]"
-              options={["All staff", ...staff.map((s) => s.name)]}
+              options={[
+                { value: all, label: "All staff" },
+                ...staff.map((s) => ({ value: s.id, label: s.name })),
+              ]}
               value={who}
-              onChange={(e) => setWho(e.target.value)}
+              onChange={setWho}
             />
           </>
         ) : (
@@ -211,19 +236,25 @@ export function TaskBoard() {
             ))}
           </div>
         )}
-        <Select
+        <Dropdown
           aria-label="Project"
           className="h-10 w-full sm:w-[230px]"
-          options={["All projects", ...projects.map((p) => p.name)]}
+          options={[
+            { value: all, label: "All projects" },
+            ...projects.map((p) => ({ value: p.id, label: p.name })),
+          ]}
           value={proj}
-          onChange={(e) => setProj(e.target.value)}
+          onChange={setProj}
         />
-        <Select
+        <Dropdown
           aria-label="Authority"
           className="h-10 w-full sm:w-[170px]"
-          options={["All authorities", ...authorities.map((a) => a.label)]}
+          options={[
+            { value: all, label: "All authorities" },
+            ...authorities.map((a) => ({ value: a.id, label: a.label })),
+          ]}
           value={authority}
-          onChange={(e) => setAuthority(e.target.value)}
+          onChange={setAuthority}
         />
         <span className="text-[13px] text-ink-muted sm:ml-auto">
           {admin
@@ -261,8 +292,8 @@ export function TaskBoard() {
       </DndContext>
 
       <p className="m-0 text-[13px] text-ink-muted">
-        Drag a card to another column to change its status. Admin and staff work on the same board,
-        so a move shows for everyone at once.
+        Drag a card to another column to change its status. Admin and staff share this board;
+        others see your changes when they open or refresh it.
       </p>
 
       {open && (
@@ -271,7 +302,6 @@ export function TaskBoard() {
           task={open}
           readOnly={lockedFor(open)}
           onClose={() => setOpenId(null)}
-          onMove={(column) => move(open.id, column)}
         />
       )}
     </>

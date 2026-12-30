@@ -66,29 +66,3 @@ export function EditClientDialog({
     </FormDialog>
   );
 }
-
-/** 5.3 Delete client: removes the client and their project everywhere. */
-export function DeleteClientDialog({
-  trigger,
-  project,
-}: {
-  trigger: ReactNode;
-  project: Project;
-}) {
-  return (
-    <FormDialog
-      trigger={trigger}
-      title={`Delete ${project.client}?`}
-      width={480}
-      confirmLabel="Delete client"
-      confirmFeature="Deleting clients"
-      confirmVariant="danger"
-    >
-      <p className="m-0 text-sm leading-[1.55] text-ink-body">
-        This removes the client and the project &quot;{project.name}&quot; from
-        the approval tracker, checklists, fees and task lists. This can&apos;t be
-        undone.
-      </p>
-    </FormDialog>
-  );
-}

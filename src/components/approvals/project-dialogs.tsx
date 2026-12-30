@@ -8,6 +8,7 @@ import {
   updateProject,
   updateProjectStage,
 } from "@/app/project-actions";
+import { ProjectClientField } from "@/components/approvals/project-client-field";
 import { ProjectLeadField } from "@/components/approvals/project-lead-field";
 import { ProjectStageFields } from "@/components/approvals/project-stage-fields";
 import { Note } from "@/components/kit/badges";
@@ -65,15 +66,7 @@ function ProjectFields({ id, project: p }: { id: string; project?: SavedProject 
             : "The approval stages, document checklist, forms and officer contacts follow the authority you pick."}
         </p>
       </fieldset>
-      <Field id={`${id}_client`} label="Client name">
-        <Input id={`${id}_client`} name="client_name" maxLength={200} required defaultValue={p?.client} placeholder="e.g. Mr. Vinod Joshi" />
-      </Field>
-      <Field id={`${id}_phone`} label="Client WhatsApp">
-        <Input id={`${id}_phone`} name="client_phone" type="tel" autoComplete="off" defaultValue={p?.clientPhone ?? "+91 "} />
-      </Field>
-      <Field id={`${id}_email`} label="Client email">
-        <Input id={`${id}_email`} name="client_email" type="email" defaultValue={p?.clientEmail ?? ""} autoComplete="off" maxLength={200} placeholder="name@email.com" />
-      </Field>
+      <ProjectClientField id={`${id}_client`} current={p?.clientId} />
       <Field id={`${id}_loc`} label="Location / village">
         <Input id={`${id}_loc`} name="location" defaultValue={p?.location ?? ""} maxLength={200} placeholder="e.g. Ravet" />
       </Field>
@@ -200,8 +193,8 @@ export function DeleteProjectDialog({
     >
       <input type="hidden" name="project_id" value={p.id} />
       <p className="m-0 text-sm leading-[1.55] text-ink-body">
-        This removes the project with its client and site details and its stage history. This
-        can&apos;t be undone.
+        This removes the project with its client and site details, its stage history, its
+        tasks on the board and its fees. This can&apos;t be undone.
       </p>
       <Note>
         Only finished or paused? Use{" "}

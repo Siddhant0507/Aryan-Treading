@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = {
+  id: string;
   name: string;
   firstName: string;
   initials: string;
@@ -43,6 +44,7 @@ export async function getCurrentUser(): Promise<CurrentUser> {
   const letters =
     words.length > 1 ? [...words[0]][0] + [...words[words.length - 1]][0] : [...name].slice(0, 2).join("");
   return {
+    id: claims?.sub ?? "",
     name,
     firstName: words[0] ?? "",
     initials: letters.toUpperCase(),

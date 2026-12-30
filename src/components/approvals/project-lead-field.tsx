@@ -5,6 +5,7 @@ import { createContext, Suspense, use, type ReactNode } from "react";
 import { Avatar } from "@/components/kit/badges";
 import { Dropdown } from "@/components/kit/dropdown";
 import { Field } from "@/components/kit/form";
+import { initials } from "@/lib/initials";
 import { noLead, type ProjectLead } from "@/lib/project-options";
 
 type Leads = Promise<ProjectLead[] | null>;
@@ -17,14 +18,6 @@ export function ProjectLeadsProvider({ leads, children }: { leads: Leads; childr
 }
 
 const tones = ["info", "purple", "teal", "gold"] as const;
-
-function initials(name: string) {
-  const words = name.trim().split(/\s+/);
-  return [words[0], words.length > 1 ? words[words.length - 1] : ""]
-    .map((w) => [...w][0] ?? "")
-    .join("")
-    .toUpperCase();
-}
 
 type Props = { id: string; current?: { id: string; name: string } };
 

@@ -38,11 +38,16 @@ const isDay = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNa
 const tooLong = (form: FormData, max: number) =>
   [...form].some(([name, v]) => name !== "stages" && typeof v === "string" && v.length > max);
 
-function failed(action: string, error: { code: string; message: string }, message: string) {
+function failed(
+  action: string,
+  error: { code: string; message: string },
+  message: string,
+  file = "project-stages.sql",
+) {
   console.error(`${action} failed`, error.code, error.message);
   return {
     error: needsDatabaseUpdate(error)
-      ? "The database needs an update first: run supabase/project-stages.sql in Supabase."
+      ? `The database needs an update first: run supabase/${file} in Supabase.`
       : message,
   };
 }
@@ -83,26 +88,15 @@ function readStages(form: FormData): { stages: ProjectStage[] } | { error: strin
 /** Checks the fields New project and Edit project share, and turns them into a row. */
 function readProject(form: FormData) {
   const name = field(form, "name");
-  const client_name = field(form, "client_name");
   const authority = field(form, "authority");
   const building_use = field(form, "building_use");
-  // The field starts with "+91 ", which alone means no number was given.
-  const phone = field(form, "client_phone") === "+91" ? "" : field(form, "client_phone");
-  const email = field(form, "client_email");
   const plot = field(form, "plot_area").replaceAll(",", "");
   const date = field(form, "expected_completion");
 
   if (!name) return { error: "Enter the project name." };
-  if (!client_name) return { error: "Enter the client's name." };
   if (tooLong(form, 200)) return { error: "Keep each field under 200 characters." };
   if (!authorities.some((a) => a.id === authority)) return { error: "Choose an authority." };
   if (!buildingUses.some((u) => u === building_use)) return { error: "Choose a building use." };
-  if (phone && !/^\+?[\d\s-]{10,20}$/.test(phone)) {
-    return { error: "Enter a valid WhatsApp number, or leave it empty." };
-  }
-  if (email && !/^\S+@\S+\.\S+$/.test(email)) {
-    return { error: "Enter a valid client email, or leave it empty." };
-  }
   if (plot && !(/^\d+(\.\d+)?$/.test(plot) && Number(plot) > 0)) {
     return { error: "Enter the plot area as a number, e.g. 500." };
   }
@@ -116,9 +110,6 @@ function readProject(form: FormData) {
     row: {
       name,
       authority,
-      client_name,
-      client_phone: phone || null,
-      client_email: email || null,
       location: field(form, "location") || null,
       survey_no: field(form, "survey_no") || null,
       ward: field(form, "ward") || null,
@@ -127,6 +118,32 @@ function readProject(form: FormData) {
       building_use,
       stages: stages.stages,
       nocs: nocNames.filter((n) => picked.includes(n)),
+    },
+  };
+}
+
+/** The chosen client, with the details a project keeps a copy of. */
+async function readClient(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  form: FormData,
+) {
+  const id = field(form, "client_id");
+  if (!uuid.test(id)) return { error: "Choose a client. You can add one on the Clients page." };
+  const { data, error } = await supabase
+    .from("clients")
+    .select("id, name, phone, email")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    return failed("readClient", error, "Could not check the client. Please try again.", "clients.sql");
+  }
+  if (!data) return { error: "That client no longer exists. Choose another." };
+  return {
+    row: {
+      client_id: data.id,
+      client_name: data.name,
+      client_phone: data.phone,
+      client_email: data.email,
     },
   };
 }
@@ -151,12 +168,14 @@ export async function createProject(form: FormData): Promise<ActionResult> {
 
   const project = readProject(form);
   if ("error" in project) return { error: project.error! };
+  const client = await readClient(session.supabase, form);
+  if ("error" in client) return { error: client.error! };
   const lead = await readLead(form);
   if ("error" in lead) return { error: lead.error! };
 
   const { error } = await session.supabase
     .from("projects")
-    .insert({ ...project.row, lead_id: lead.lead_id, created_by: session.userId });
+    .insert({ ...project.row, ...client.row, lead_id: lead.lead_id, created_by: session.userId });
   if (error) return failed("createProject", error, "Could not save the project. Please try again.");
 
   refresh();
@@ -179,13 +198,20 @@ export async function updateProject(form: FormData): Promise<ActionResult> {
 
   const { data: current, error: readError } = await session.supabase
     .from("projects")
-    .select("lead_id")
+    .select("*")
     .eq("id", id)
     .maybeSingle();
   if (readError) {
     return failed("updateProject", readError, "Could not save the changes. Please try again.");
   }
   if (!current) return gone;
+  // Left alone when it is the same client, or when the list could not be loaded.
+  const clientId = field(form, "client_id");
+  const client =
+    clientId && clientId !== current.client_id
+      ? await readClient(session.supabase, form)
+      : { row: {} };
+  if ("error" in client) return { error: client.error! };
   // The lead is only sent when the staff list could be loaded.
   const lead = form.has("lead_id")
     ? await readLead(form, current.lead_id)
@@ -194,10 +220,19 @@ export async function updateProject(form: FormData): Promise<ActionResult> {
 
   const { data, error } = await session.supabase
     .from("projects")
-    .update({ ...project.row, lead_id: lead.lead_id, status, floors: field(form, "floors") || null })
+    .update({
+      ...project.row,
+      ...client.row,
+      lead_id: lead.lead_id,
+      status,
+      floors: field(form, "floors") || null,
+    })
     .eq("id", id)
     .select("id");
-  if (error) return failed("updateProject", error, "Could not save the changes. Please try again.");
+  if (error) {
+    const file = "client_id" in client.row ? "clients.sql" : undefined;
+    return failed("updateProject", error, "Could not save the changes. Please try again.", file);
+  }
   if (data.length === 0) return gone;
 
   refresh();

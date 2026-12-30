@@ -21,7 +21,9 @@ export async function signIn(_prev: SignInState, form: FormData): Promise<SignIn
       error:
         error.code === "invalid_credentials"
           ? "Wrong email or password."
-          : "Could not sign in right now. Please try again in a moment.",
+          : error.code === "user_banned"
+            ? "This account has been removed. Ask the admin."
+            : "Could not sign in right now. Please try again in a moment.",
     };
   }
 
