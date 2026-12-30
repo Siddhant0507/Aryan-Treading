@@ -10,6 +10,7 @@ import { BrandBlock } from "@/components/brand/brand-block";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { BackIcon, ListIcon, MoreIcon, PinIcon, UpDownIcon, UserIcon } from "@/components/icons";
 import { UserAvatar, UserText } from "@/components/shared/current-user";
+import { WarningCount } from "@/components/shared/warning-count";
 import { StaffAccountMenu } from "@/components/staff-app/staff-account-menu";
 import { staffNav } from "@/components/staff-app/staff-nav-items";
 import {
@@ -106,7 +107,6 @@ export function StaffTabBar() {
   const tabOn = (href: string) =>
     href === "/app" ? path === "/app" || path.startsWith("/app/work") : path === href;
   const moreOn = moreItems.some((i) => isNavActive(i, path)) && path !== "/app/log-visit";
-  const moreBadge = moreItems.reduce((n, i) => n + (i.badge ?? 0), 0);
   const tone = (on: boolean) =>
     on ? "font-semibold text-brand hover:text-brand" : "font-medium text-ink-muted hover:text-ink";
 
@@ -125,11 +125,7 @@ export function StaffTabBar() {
         <SheetTrigger className={cn(tabClass, tone(moreOn))}>
           <MoreIcon size={22} />
           More
-          {moreBadge > 0 && (
-            <span className="absolute top-2 left-[calc(50%+6px)] rounded-full bg-danger px-1.5 text-[10.5px] font-bold text-white">
-              {moreBadge}
-            </span>
-          )}
+          <WarningCount className="absolute top-2 left-[calc(50%+6px)] rounded-full bg-danger px-1.5 text-[10.5px] font-bold text-white" />
         </SheetTrigger>
         <SheetContent
           side="bottom"
@@ -151,7 +147,7 @@ export function StaffTabBar() {
                   >
                     <Icon />
                     {item.label}
-                    {item.badge ? <NavBadge count={item.badge} /> : null}
+                    {item.badge && <NavBadge />}
                   </Link>
                 </SheetClose>
               );

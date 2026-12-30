@@ -8,8 +8,6 @@ import {
   WarningIcon,
 } from "@/components/icons";
 import type { NavItem } from "@/components/admin/nav-items";
-import { me } from "@/lib/data/my-work";
-import { needsAttention } from "@/lib/data/warnings";
 
 /** Staff sections, in the desktop sidebar's order. */
 export const staffNav: NavItem[] = [
@@ -23,7 +21,7 @@ export const staffNav: NavItem[] = [
     label: "Timeline warnings",
     short: "Warnings",
     icon: WarningIcon,
-    badge: needsAttention.filter((w) => w.who === me.staffId).length,
+    badge: true,
   },
   { href: "/app/site-visits", label: "Site visits", short: "Visits", icon: PinIcon, also: ["/app/log-visit"] },
 ];

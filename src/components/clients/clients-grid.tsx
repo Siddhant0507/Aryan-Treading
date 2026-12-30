@@ -13,12 +13,7 @@ import { Input } from "@/components/kit/form";
 import { useWorkspace } from "@/components/shared/workspace";
 import type { SavedClient } from "@/lib/clients";
 import { authorities, type AuthorityId } from "@/lib/data/authorities";
-
-/** Chat link for a saved number; one without a country code is taken as Indian. */
-function whatsappLink(phone: string) {
-  const digits = phone.replace(/\D/g, "").replace(/^0+/, "");
-  return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`;
-}
+import { whatsappLink } from "@/lib/whatsapp";
 
 const inAuthority = (c: SavedClient, id: AuthorityId) => c.projects.some((p) => p.authority === id);
 
@@ -125,9 +120,9 @@ export function ClientsGrid({ clients }: { clients: SavedClient[] }) {
               ))}
             </div>
             <div className="mt-auto flex flex-wrap items-center gap-2">
-              {c.phone && (
+              {c.phone && whatsappLink(c.phone) && (
                 <a
-                  href={whatsappLink(c.phone)}
+                  href={whatsappLink(c.phone)!}
                   target="_blank"
                   rel="noreferrer"
                   className={buttonClass("whatsapp", "sm")}

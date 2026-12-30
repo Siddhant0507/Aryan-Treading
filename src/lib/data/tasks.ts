@@ -57,6 +57,8 @@ export type BoardTask = {
   when: string;
   whenTone: "danger" | "warn" | "muted";
   overdue: boolean;
+  /** Days until the deadline; below 0 once it has passed. */
+  daysLeft: number;
   /** Day it was finished, for cards in Done. */
   doneOn?: string;
   allotted: string;
@@ -76,13 +78,19 @@ export type BoardOptions = {
 };
 
 /** How a deadline `days` from today reads on a card. */
-export function dueIn(days: number): Pick<BoardTask, "when" | "whenTone" | "overdue"> {
-  if (days < 0) {
-    return { when: `${-days} ${days === -1 ? "day" : "days"} overdue`, whenTone: "danger", overdue: true };
-  }
-  if (days === 0) return { when: "Due today", whenTone: "danger", overdue: false };
-  if (days === 1) return { when: "Due tomorrow", whenTone: "warn", overdue: false };
-  return { when: `${days} days left`, whenTone: days <= 3 ? "warn" : "muted", overdue: false };
+export function dueIn(
+  daysLeft: number,
+): Pick<BoardTask, "when" | "whenTone" | "overdue" | "daysLeft"> {
+  const at = (when: string, whenTone: BoardTask["whenTone"]) => ({
+    when,
+    whenTone,
+    overdue: daysLeft < 0,
+    daysLeft,
+  });
+  if (daysLeft < 0) return at(`${-daysLeft} ${daysLeft === -1 ? "day" : "days"} overdue`, "danger");
+  if (daysLeft === 0) return at("Due today", "danger");
+  if (daysLeft === 1) return at("Due tomorrow", "warn");
+  return at(`${daysLeft} days left`, daysLeft <= 3 ? "warn" : "muted");
 }
 
 /** The date line on a card: its deadline, or when it was finished. */

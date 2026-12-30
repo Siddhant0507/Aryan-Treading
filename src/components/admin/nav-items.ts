@@ -13,7 +13,6 @@ import {
   WhatsAppIcon,
   type IconComponent,
 } from "@/components/icons";
-import { needsAttention } from "@/lib/data/warnings";
 
 export type NavItem = {
   href: string;
@@ -21,7 +20,8 @@ export type NavItem = {
   /** Label under the icon in the phone tab bar. */
   short: string;
   icon: IconComponent;
-  badge?: number;
+  /** Show the number of overdue and urgent tasks. */
+  badge?: boolean;
   /** Light up only on this exact path (plus `also`), not on sub-paths. */
   exact?: boolean;
   /** Other paths that light up this item. */
@@ -37,14 +37,14 @@ export const adminNav: NavItem[] = [
   { href: "/admin/staff", label: "Staff and work", short: "Staff", icon: TeamIcon },
   { href: "/admin/fees", label: "Fees", short: "Fees", icon: RupeeIcon },
   { href: "/admin/site-visits", label: "Site visits", short: "Visits", icon: PinIcon },
-  { href: "/admin/checklist", label: "Document checklist", short: "Checklist", icon: ChecklistIcon },
   {
     href: "/admin/warnings",
     label: "Timeline warnings",
     short: "Warnings",
     icon: WarningIcon,
-    badge: needsAttention.length,
+    badge: true,
   },
+  { href: "/admin/checklist", label: "Document checklist", short: "Checklist", icon: ChecklistIcon },
   { href: "/admin/feasibility", label: "Feasibility", short: "Feasibility", icon: CalculatorIcon },
   {
     href: "/admin/whatsapp-templates",

@@ -13,6 +13,7 @@ import {
 import { BrandBlock } from "@/components/brand/brand-block";
 import { MoreIcon, UpDownIcon } from "@/components/icons";
 import { UserAvatar, UserText } from "@/components/shared/current-user";
+import { WarningCount } from "@/components/shared/warning-count";
 import {
   Sheet,
   SheetClose,
@@ -24,12 +25,9 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-export function NavBadge({ count }: { count: number }) {
+export function NavBadge() {
   return (
-    <span className="ml-auto rounded-full bg-danger px-[7px] py-px text-[11.5px] font-bold text-white">
-      {count}
-      <span className="sr-only"> need attention</span>
-    </span>
+    <WarningCount className="ml-auto rounded-full bg-danger px-[7px] py-px text-[11.5px] font-bold text-white" />
   );
 }
 
@@ -48,7 +46,7 @@ export function SidebarLink({ item, active }: { item: NavItem; active: boolean }
     >
       <Icon className={active ? "text-brand-light" : undefined} />
       {item.label}
-      {item.badge ? <NavBadge count={item.badge} /> : null}
+      {item.badge && <NavBadge />}
     </Link>
   );
 }
@@ -113,7 +111,6 @@ export function AdminBottomNav() {
   const tabs = adminNav.filter((i) => adminTabHrefs.includes(i.href));
   const moreItems = adminNav.filter((i) => !adminTabHrefs.includes(i.href));
   const moreActive = moreItems.some((i) => isNavActive(i, pathname));
-  const moreBadge = moreItems.reduce((n, i) => n + (i.badge ?? 0), 0);
 
   return (
     <nav
@@ -150,11 +147,7 @@ export function AdminBottomNav() {
         >
           <MoreIcon size={22} />
           More
-          {moreBadge > 0 && (
-            <span className="absolute top-2 left-[calc(50%+6px)] rounded-full bg-danger px-1.5 text-[10.5px] font-bold text-white">
-              {moreBadge}
-            </span>
-          )}
+          <WarningCount className="absolute top-2 left-[calc(50%+6px)] rounded-full bg-danger px-1.5 text-[10.5px] font-bold text-white" />
         </SheetTrigger>
         <SheetContent
           side="bottom"
@@ -176,7 +169,7 @@ export function AdminBottomNav() {
                   >
                     <Icon />
                     {item.label}
-                    {item.badge ? <NavBadge count={item.badge} /> : null}
+                    {item.badge && <NavBadge />}
                   </Link>
                 </SheetClose>
               );
