@@ -163,14 +163,6 @@ export function projectById(id: string): Project | undefined {
   return projects.find((p) => p.id === id);
 }
 
-/** Dashboard pipeline: the four projects drawn there. */
-export const pipelineIds = [
-  "sharma-residence",
-  "hinjewadi-it-park",
-  "saswad-complex",
-  "talegaon-row-houses",
-];
-
 /** Stage 1 track for the Sharma Residence, as drawn on the project page. */
 export const sharmaTrack: TrackStep[] = [
   {

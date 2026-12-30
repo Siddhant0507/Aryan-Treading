@@ -26,8 +26,11 @@ type Row = {
 
 const day = (iso: string) => format(parseISO(iso), "dd MMM yyyy");
 
-/** Every visit, latest first, or a message when they can't be loaded. */
-export async function getVisits(): Promise<
+/**
+ * Every visit, latest first, or a message when they can't be loaded. Without
+ * `photos`, they come without links, for lists that don't show them.
+ */
+export async function getVisits({ photos = true } = {}): Promise<
   { visits: SavedVisit[]; thisMonth: number } | { error: string }
 > {
   await connection();
@@ -63,7 +66,7 @@ export async function getVisits(): Promise<
     console.error("getVisits: could not read names", people.error.code, people.error.message);
   }
 
-  const links = await photoLinks(data.flatMap((v) => v.photos));
+  const links = await photoLinks(photos ? data.flatMap((v) => v.photos) : []);
   const month = indiaDay(new Date()).slice(0, 7);
   return {
     thisMonth: data.filter((v) => v.visited_on.startsWith(month)).length,

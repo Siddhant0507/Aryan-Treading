@@ -25,19 +25,6 @@ export const fees: Fee[] = [
   { id: "f9", projectId: "saswad-complex", name: "Final tax dues", amount: "₹28,600", due: "18 Dec", paidOn: "18 Dec", receipt: "NP-2290", status: "Paid" },
 ];
 
-export const feeTotals = {
-  total: "₹11.25 L",
-  paid: "₹7.40 L",
-  pending: "₹2.45 L",
-  overdue: "₹1.40 L",
-  /** Pending plus overdue, as the dashboard shows it. */
-  outstanding: "₹3.85 L",
-  paidPercent: 66,
-  projects: 6,
-  receipts: 14,
-  pendingEntries: 5,
-};
-
 /** The type whose name is typed in. */
 export const otherFee = "Other";
 

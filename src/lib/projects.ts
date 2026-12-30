@@ -152,7 +152,7 @@ function toProject(r: Row, staff: Awaited<ReturnType<typeof getStaff>>): SavedPr
 }
 
 /** All saved projects, newest first, or a message when they can't be loaded. */
-export async function getSavedProjects(): Promise<SavedProject[] | { error: string }> {
+export const getSavedProjects = cache(async (): Promise<SavedProject[] | { error: string }> => {
   await connection();
   const supabase = await createClient();
   const [{ data, error }, staff] = await Promise.all([
@@ -172,7 +172,7 @@ export async function getSavedProjects(): Promise<SavedProject[] | { error: stri
     };
   }
   return data.map((r) => toProject(r, staff));
-}
+});
 
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
